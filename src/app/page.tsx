@@ -1,0 +1,29 @@
+import { Navigation } from '@/components/ui/Navigation'
+import { CustomCursor } from '@/components/ui/CustomCursor'
+import { Hero } from '@/components/sections/Hero'
+import { About } from '@/components/sections/About'
+import { Music } from '@/components/sections/Music'
+import { Beats } from '@/components/sections/Beats'
+import { Merch } from '@/components/sections/Merch'
+import { Videos } from '@/components/sections/Videos'
+import { Contact } from '@/components/sections/Contact'
+import { Footer } from '@/components/sections/Footer'
+
+export default function HomePage() {
+  return (
+    <>
+      <CustomCursor />
+      <Navigation />
+      <main id="main-content" className="min-h-screen">
+        <Hero />
+        <About />
+        <Music />
+        <Beats />
+        <Merch />
+        <Videos />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  )
+}

@@ -1,0 +1,301 @@
+'use client'
+
+import { useRef, useEffect, useState } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ScrollReveal } from '@/components/ui/ScrollReveal'
+import { MagneticButton } from '@/components/ui/MagneticButton'
+import { clsx } from 'clsx'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const merchItems = [
+  {
+    id: 'hoodie-abundance',
+    name: 'Abundance Hoodie',
+    desc: 'Heavyweight 450gsm cotton, embroidered chest logo, custom drawstrings',
+    price: '$85',
+    color: 'from-gray-900 via-gray-700 to-black',
+    images: ['/merch/hoodie-abundance-1.jpg', '/merch/hoodie-abundance-2.jpg'],
+    sizes: ['S', 'M', 'L', 'XL', '2XL'],
+    featured: true,
+  },
+  {
+    id: 'tee-balance',
+    name: 'Balance Tee',
+    desc: 'Premium 200gsm organic cotton, screen printed front & back, relaxed fit',
+    price: '$35',
+    color: 'from-white via-gray-100 to-gray-200',
+    images: ['/merch/tee-balance-1.jpg', '/merch/tee-balance-2.jpg'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL', '2XL'],
+    featured: false,
+  },
+  {
+    id: 'tee-xpresslyfe',
+    name: 'XpressLyfe Tee',
+    desc: 'Vintage wash 180gsm cotton, distressed print, oversized boxy fit',
+    price: '$40',
+    color: 'from-amber-900 via-yellow-700 to-orange-900',
+    images: ['/merch/tee-xpresslyfe-1.jpg', '/merch/tee-xpresslyfe-2.jpg'],
+    sizes: ['S', 'M', 'L', 'XL', '2XL'],
+    featured: false,
+  },
+  {
+    id: 'hat-abundance',
+    name: 'Abundance Dad Hat',
+    desc: 'Unstructured cotton twill, embroidered 3D logo, adjustable strap, one size',
+    price: '$28',
+    color: 'from-gray-900 via-gray-700 to-black',
+    images: ['/merch/hat-abundance-1.jpg', '/merch/hat-abundance-2.jpg'],
+    sizes: ['OS'],
+    featured: false,
+  },
+  {
+    id: 'beanie-balance',
+    name: 'Balance Beanie',
+    desc: 'Rib-knit acrylic, cuffed style, woven label, one size fits most',
+    price: '$25',
+    color: 'from-teal-900 via-emerald-700 to-cyan-900',
+    images: ['/merch/beanie-balance-1.jpg', '/merch/beanie-balance-2.jpg'],
+    sizes: ['OS'],
+    featured: false,
+  },
+  {
+    id: 'poster-collection',
+    name: 'Album Art Poster Set',
+    desc: '3-pack 18x24 matte posters, album covers from full discography',
+    price: '$45',
+    color: 'from-purple-900 via-pink-700 to-red-900',
+    images: ['/merch/poster-set-1.jpg', '/merch/poster-set-2.jpg'],
+    sizes: ['OS'],
+    featured: true,
+  },
+]
+
+export function Merch() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const [activeItem, setActiveItem] = useState<typeof merchItems[0] | null>(null)
+  const [currentImage, setCurrentImage] = useState(0)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray('.merch-card').forEach((card: any, i) => {
+        gsap.fromTo(card,
+          { y: 60, opacity: 0, scale: 0.95 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.8,
+            ease: 'power3.out',
+            delay: i * 0.1,
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 85%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        )
+      })
+
+      // Floating animation for featured items
+      gsap.utils.toArray('.merch-card.featured').forEach((card: any) => {
+        gsap.to(card, {
+          y: -10,
+          duration: 3,
+          ease: 'power1.inOut',
+          repeat: -1,
+          yoyo: true,
+        })
+      })
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
+
+  return (
+    <section 
+      ref={sectionRef} 
+      id="merch"
+      className="relative min-h-screen bg-ab-black"
+      aria-labelledby="merch-heading"
+    >
+      {/* Background */}
+      <div className="absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-ab-gold/5 blur-[150px]" />
+        <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] rounded-full bg-ab-teal/5 blur-[150px]" />
+        <div className="absolute inset-0 grid-pattern opacity-15" />
+        <div className="absolute inset-0 noise-overlay" />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
+        {/* Header */}
+        <ScrollReveal y={40} className="mb-16">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
+            <div>
+              <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
+                XpressLyfe Brand
+              </span>
+              <h2 id="merch-heading" className="text-display font-bold text-white">
+                Official Merch
+              </h2>
+            </div>
+            <MagneticButton variant="ghost" href="https://xpresslyfebrand.com" target="_blank" rel="noopener noreferrer">
+              Full Store
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </MagneticButton>
+          </div>
+          <p className="body-lg text-ab-white/60 max-w-2xl">
+            Premium streetwear meets artist merch. Heavy fabrics, custom details, limited runs. 
+            Wear the mindset.
+          </p>
+        </ScrollReveal>
+
+        {/* Merch Grid */}
+        <ScrollReveal stagger={0.1} y={30}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {merchItems.map((item) => (
+              <article
+                key={item.id}
+                className={`merch-card group relative glass-gold rounded-3xl overflow-hidden cursor-pointer ${item.featured ? 'featured border-ab-gold/30' : ''}`}
+                onClick={() => { setActiveItem(item); setCurrentImage(0); }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && (setActiveItem(item), setCurrentImage(0))}
+                aria-label={`View ${item.name} - ${item.price}`}
+              >
+                <div className="relative aspect-square overflow-hidden">
+                  <div className={`absolute inset-0 bg-gradient-to-br ${item.color} transition-transform duration-700 group-hover:scale-110`} />
+                  <div className="absolute inset-0 bg-black/20" />
+                  
+                  {/* Placeholder for product image */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-6xl opacity-50 group-hover:opacity-100 transition-opacity" aria-hidden="true">
+                      {item.id.includes('hoodie') && '🧥'}
+                      {item.id.includes('tee') && '👕'}
+                      {item.id.includes('hat') && '🧢'}
+                      {item.id.includes('beanie') && '🧣'}
+                      {item.id.includes('poster') && '🖼️'}
+                    </div>
+                  </div>
+
+                  {item.featured && (
+                    <div className="absolute top-4 left-4">
+                      <span className="px-3 py-1 text-xs font-bold bg-ab-gold text-ab-black rounded-full">Featured</span>
+                    </div>
+                  )}
+
+                  <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                    <div className="flex gap-1">
+                      {item.sizes.slice(0, 3).map((size) => (
+                        <span key={size} className="px-2 py-1 text-xs bg-black/70 backdrop-blur text-ab-white rounded">{size}</span>
+                      ))}
+                      {item.sizes.length > 3 && (
+                        <span className="px-2 py-1 text-xs bg-black/70 backdrop-blur text-ab-white/70 rounded">+{item.sizes.length - 3}</span>
+                      )}
+                    </div>
+                    <span className="text-2xl font-bold text-ab-gold">{item.price}</span>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-ab-gold transition-colors">{item.name}</h3>
+                  <p className="text-ab-white/60 text-sm line-clamp-2">{item.desc}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </ScrollReveal>
+
+        {/* CTA */}
+        <ScrollReveal delay={0.5} y={30} className="mt-20 text-center">
+          <MagneticButton variant="gold" size="xl" href="https://xpresslyfebrand.com" target="_blank" rel="noopener noreferrer">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            Shop Full Collection
+          </MagneticButton>
+        </ScrollReveal>
+      </div>
+
+      {/* Merch Modal */}
+      {activeItem && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="merch-title"
+          onClick={() => setActiveItem(null)}
+        >
+          <div 
+            className="relative glass-gold rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="absolute top-4 right-4 w-10 h-10 rounded-full glass-gold flex items-center justify-center text-white hover:text-ab-gold transition-colors"
+              onClick={() => setActiveItem(null)}
+              aria-label="Close product details"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div className="aspect-square rounded-2xl overflow-hidden mb-6 relative">
+              <div className={`absolute inset-0 bg-gradient-to-br ${activeItem.color}`} />
+              <div className="relative z-10 flex items-center justify-center h-full">
+                <div className="text-8xl" aria-hidden="true">
+                  {activeItem.id.includes('hoodie') && '🧥'}
+                  {activeItem.id.includes('tee') && '👕'}
+                  {activeItem.id.includes('hat') && '🧢'}
+                  {activeItem.id.includes('beanie') && '🧣'}
+                  {activeItem.id.includes('poster') && '🖼️'}
+                </div>
+              </div>
+              
+              {/* Image carousel indicators */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+                {activeItem.images.map((_, i) => (
+                  <button
+                    key={i}
+                    className={`w-2 h-2 rounded-full transition-all ${i === currentImage ? 'w-6 bg-ab-gold' : 'bg-ab-white/40'}`}
+                    onClick={(e) => { e.stopPropagation(); setCurrentImage(i); }}
+                    aria-label={`View image ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <span className="text-xs font-medium text-ab-gold tracking-widest uppercase">XpressLyfe Brand</span>
+            <h2 id="merch-title" className="text-3xl font-bold text-white mt-2">{activeItem.name}</h2>
+            <p className="text-ab-white/60 mt-1">{activeItem.desc}</p>
+            <p className="text-3xl font-bold text-ab-gold mt-4">{activeItem.price}</p>
+
+            <div className="mt-6">
+              <h4 className="text-sm font-medium text-ab-white/50 uppercase tracking-wider mb-3">Select Size</h4>
+              <div className="flex flex-wrap gap-2">
+                {activeItem.sizes.map((size) => (
+                  <button
+                    key={size}
+                    className="px-4 py-2 text-sm font-medium glass-gold border border-ab-white/10 rounded-lg hover:border-ab-gold/50 hover:text-ab-gold transition-colors"
+                    aria-label={`Select size ${size}`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-8 flex gap-4">
+              <MagneticButton variant="gold" size="lg" href="https://xpresslyfebrand.com" target="_blank" rel="noopener noreferrer">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H8a2 2 0 00-2 2v4m0 0H8m8 0v4m0-4l-4 4m4-4l4-4"/></svg>
+                Add to Cart
+              </MagneticButton>
+              <MagneticButton variant="outline" size="lg" href="#contact" aria-label="Inquire about custom orders">
+                Custom Inquiry
+              </MagneticButton>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

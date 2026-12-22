@@ -1,0 +1,54 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#0A0A0A"/>
+  <rect x="0" y="0" width="1200" height="630" fill="url(#gridPattern)"/>
+  <defs>
+    <pattern id="gridPattern" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#D4A843" stroke-width="0.5" opacity="0.1"/>
+    </pattern>
+    <radialGradient id="glow1" cx="200" cy="150" r="300" fx="200" fy="150">
+      <stop offset="0%" stop-color="#D4A843" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#D4A843" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="1000" cy="480" r="250" fx="1000" fy="480">
+      <stop offset="0%" stop-color="#00BFA6" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#00BFA6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow3" cx="600" cy="315" r="400" fx="600" fy="315">
+      <stop offset="0%" stop-color="#6B3FA0" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#6B3FA0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="1200" height="630" fill="url(#glow3)"/>
+  <ellipse cx="200" cy="150" rx="300" ry="200" fill="url(#glow1)"/>
+  <ellipse cx="1000" cy="480" rx="250" ry="180" fill="url(#glow2)"/>
+  
+  <text x="600" y="250" text-anchor="middle" font-family="system-ui, sans-serif" font-size="80" font-weight="800" fill="white" letter-spacing="-3">
+    AB XPRESSION
+  </text>
+  <text x="600" y="330" text-anchor="middle" font-family="system-ui, sans-serif" font-size="80" font-weight="800" fill="url(#goldGradient)" letter-spacing="-3">
+    ABUNDANCE &amp; BALANCE
+  </text>
+  <text x="600" y="390" text-anchor="middle" font-family="system-ui, sans-serif" font-size="50" font-weight="700" fill="#D4A843" letter-spacing="-2">
+    XPRESSED
+  </text>
+  
+  <defs>
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D4A843"/>
+      <stop offset="50%" stop-color="#E8C56D"/>
+      <stop offset="100%" stop-color="#B89030"/>
+    </linearGradient>
+  </defs>
+  
+  <text x="600" y="460" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" fill="#FFFFFF" opacity="0.7" letter-spacing="4" font-weight="500">
+    MELODIC RAP ARTIST • PRODUCER • ENGINEER
+  </text>
+  
+  <text x="600" y="520" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#D4A843" letter-spacing="3" font-weight="600">
+    XpressLyfe Brand • Los Angeles / DMV
+  </text>
+  
+  <text x="600" y="580" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#FFFFFF" opacity="0.5">
+    abxpression.com • @abxpression
+  </text>
+</svg>
