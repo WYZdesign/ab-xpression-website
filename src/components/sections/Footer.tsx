@@ -94,7 +94,7 @@ export function Footer() {
   return (
     <footer 
       ref={footerRef} 
-      className="relative bg-ab-black border-t border-ab-white/10"
+      className="relative bg-ab-black border-t border-ab-white/10 overflow-hidden"
       role="contentinfo"
       aria-label="Footer"
     >

@@ -5,7 +5,17 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { HoodieIcon, TeeIcon, CapIcon, BeanieIcon, PosterIcon, type IconProps } from '@/components/ui/icons'
 import { clsx } from 'clsx'
+
+function MerchItemIcon({ id, ...props }: IconProps & { id: string }) {
+  if (id.includes('hoodie')) return <HoodieIcon {...props} />
+  if (id.includes('tee')) return <TeeIcon {...props} />
+  if (id.includes('hat')) return <CapIcon {...props} />
+  if (id.includes('beanie')) return <BeanieIcon {...props} />
+  if (id.includes('poster')) return <PosterIcon {...props} />
+  return null
+}
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -120,7 +130,7 @@ export function Merch() {
     <section 
       ref={sectionRef} 
       id="merch"
-      className="relative min-h-screen bg-ab-black"
+      className="relative min-h-screen bg-ab-black overflow-hidden"
       aria-labelledby="merch-heading"
     >
       {/* Background */}
@@ -173,12 +183,8 @@ export function Merch() {
                   
                   {/* Placeholder for product image */}
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-6xl opacity-50 group-hover:opacity-100 transition-opacity" aria-hidden="true">
-                      {item.id.includes('hoodie') && '🧥'}
-                      {item.id.includes('tee') && '👕'}
-                      {item.id.includes('hat') && '🧢'}
-                      {item.id.includes('beanie') && '🧣'}
-                      {item.id.includes('poster') && '🖼️'}
+                    <div className="opacity-50 group-hover:opacity-100 transition-opacity" aria-hidden="true">
+                      <MerchItemIcon id={item.id} className="w-20 h-20 text-white" />
                     </div>
                   </div>
 
@@ -242,12 +248,8 @@ export function Merch() {
             <div className="aspect-square rounded-2xl overflow-hidden mb-6 relative">
               <div className={`absolute inset-0 bg-gradient-to-br ${activeItem.color}`} />
               <div className="relative z-10 flex items-center justify-center h-full">
-                <div className="text-8xl" aria-hidden="true">
-                  {activeItem.id.includes('hoodie') && '🧥'}
-                  {activeItem.id.includes('tee') && '👕'}
-                  {activeItem.id.includes('hat') && '🧢'}
-                  {activeItem.id.includes('beanie') && '🧣'}
-                  {activeItem.id.includes('poster') && '🖼️'}
+                <div aria-hidden="true">
+                  <MerchItemIcon id={activeItem.id} className="w-28 h-28 text-white" />
                 </div>
               </div>
               

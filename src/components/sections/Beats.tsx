@@ -227,7 +227,7 @@ export function Beats() {
     <section 
       ref={sectionRef} 
       id="beats"
-      className="relative min-h-screen bg-ab-black"
+      className="relative min-h-screen bg-ab-black overflow-hidden"
       aria-labelledby="beats-heading"
     >
       {/* Background */}

@@ -303,7 +303,8 @@ export function ThreeBackground({
         ;(waveMesh.material as THREE.Material).dispose()
       }
       if (geometryGroup) {
-        geometryGroup.children.forEach((mesh) => {
+        geometryGroup.children.forEach((child) => {
+          const mesh = child as THREE.Mesh
           mesh.geometry.dispose()
           ;(mesh.material as THREE.Material).dispose()
         })

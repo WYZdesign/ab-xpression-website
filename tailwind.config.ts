@@ -35,7 +35,16 @@ const config: Config = {
         mono: ['var(--font-jetbrains-mono)', 'monospace'],
       },
       fontSize: {
-        'hero': ['clamp(4rem, 12vw, 14rem)', { lineHeight: '0.9', letterSpacing: '-0.03em' }],
+        // Min was 4rem (64px): "ABUNDANCE & BALANCE" (the longest word is
+        // "ABUNDANCE" itself, unbreakable) measured 398px wide at 64px
+        // bold/tracking-tight against a 342px-wide container at 390px
+        // viewport (iPhone 13) -- a real ~56px text clip on narrow
+        // phones, not just a design nicety -- and still clipped at 320px
+        // (272px container) even at 52px. 2.75rem (44px) clears both
+        // tested breakpoints with margin to spare; only affects viewports
+        // narrow enough that 12vw would be under this anyway (~367px and
+        // below), so desktop/tablet sizing is untouched.
+        'hero': ['clamp(2.75rem, 12vw, 14rem)', { lineHeight: '0.9', letterSpacing: '-0.03em' }],
         'hero-sm': ['clamp(3rem, 8vw, 8rem)', { lineHeight: '0.95', letterSpacing: '-0.02em' }],
         'display': ['clamp(2.5rem, 6vw, 5rem)', { lineHeight: '1.05', letterSpacing: '-0.02em' }],
         'display-sm': ['clamp(1.75rem, 4vw, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.01em' }],

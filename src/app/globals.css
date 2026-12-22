@@ -1,9 +1,16 @@
-@import 'tailwindcss';
-
-@theme {
-  --font-space-grotesk: 'Space Grotesk', 'system-ui', 'sans-serif';
-  --font-jetbrains-mono: 'JetBrains Mono', 'monospace';
-}
+/* This project runs Tailwind v3 (tailwind.config.ts, postcss.config.mjs
+   with the tailwindcss/autoprefixer plugin pair) -- the previous
+   `@import 'tailwindcss'` + `@theme {}` block was v4 CSS-first syntax,
+   which v3's PostCSS plugin doesn't understand at all. That mismatch
+   broke the whole build (Tailwind never resolved, so none of the site's
+   utility classes were ever generated -- the page rendered completely
+   unstyled). The font variables don't need redeclaring here either:
+   next/font/google in layout.tsx already defines --font-space-grotesk
+   and --font-jetbrains-mono and applies them via spaceGrotesk.variable
+   on <html>, which tailwind.config.ts's fontFamily already reads. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 * {
   margin: 0;

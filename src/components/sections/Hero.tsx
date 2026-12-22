@@ -166,10 +166,10 @@ export function Hero() {
 
           {/* Main Title */}
           <div className="hero-title-container mb-6">
-            <div className="flex flex-col">
+            <div className="flex flex-col gap-2 md:gap-3">
               <ScrollReveal as="div" delay={0.3} y={0} duration={1.2} className="overflow-hidden">
-                <TextReveal 
-                  as="h1" 
+                <TextReveal
+                  as="h1"
                   className="text-hero font-bold tracking-tight leading-[0.9] text-white"
                   duration={1}
                   stagger={0.03}
@@ -177,21 +177,30 @@ export function Hero() {
                   AB XPRESSION
                 </TextReveal>
               </ScrollReveal>
-              
+
               <ScrollReveal as="div" delay={0.45} y={0} duration={1.2} className="overflow-hidden">
-                <TextReveal 
-                  as="h1" 
+                {/* splitWords=false: the real bug here wasn't spacing --
+                    it was this gradient/bg-clip-text heading getting torn
+                    into per-word inline-block spans by the default
+                    word-stagger reveal. Chromium visibly double-paints
+                    (ghosts) a background-clip:text gradient once it has
+                    multiple transformed children; confirmed by swapping
+                    this to a solid color with everything else identical,
+                    which rendered perfectly clean. See the splitWords doc
+                    comment on TextRevealProps for the full explanation. */}
+                <TextReveal
+                  as="h1"
                   className="text-hero font-bold tracking-tight leading-[0.9] text-transparent bg-clip-text bg-gradient-to-r from-ab-gold via-ab-teal to-ab-purple"
                   duration={1}
-                  stagger={0.03}
+                  splitWords={false}
                 >
                   ABUNDANCE &amp; BALANCE
                 </TextReveal>
               </ScrollReveal>
-              
+
               <ScrollReveal as="div" delay={0.6} y={0} duration={1.2} className="overflow-hidden">
-                <TextReveal 
-                  as="h1" 
+                <TextReveal
+                  as="h1"
                   className="text-hero-sm font-bold tracking-tight leading-[0.95] text-ab-gold/80"
                   duration={1}
                   stagger={0.03}

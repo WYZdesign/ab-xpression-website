@@ -5,16 +5,26 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { MicIcon, KeysIcon, NewspaperIcon, EnvelopeIcon, CameraIcon, NoteIcon, XMarkIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
+
+// Same fix as About.tsx's ROLE_ACCENTS: Tailwind can't see a class name
+// built by concatenating a prefix with a runtime variable, so each
+// brand accent needs its full literal class string here.
+const CONTACT_ACCENTS: Record<string, { viaFaint: string; via: string }> = {
+  'ab-gold': { viaFaint: 'via-ab-gold/5', via: 'via-ab-gold' },
+  'ab-teal': { viaFaint: 'via-ab-teal/5', via: 'via-ab-teal' },
+  'ab-purple': { viaFaint: 'via-ab-purple/5', via: 'via-ab-purple' },
+}
 
 const contactMethods = [
   {
     id: 'booking',
     title: 'Booking & Features',
     desc: 'Verses, hooks, live performances, speaking engagements',
-    icon: '🎤',
+    Icon: MicIcon,
     email: 'booking@abxpression.com',
     color: 'ab-gold',
     href: 'mailto:booking@abxpression.com',
@@ -23,7 +33,7 @@ const contactMethods = [
     id: 'production',
     title: 'Production & Beats',
     desc: 'Custom beats, mixing, mastering, stem delivery',
-    icon: '🎹',
+    Icon: KeysIcon,
     email: 'beats@abxpression.com',
     color: 'ab-teal',
     href: 'mailto:beats@abxpression.com',
@@ -32,7 +42,7 @@ const contactMethods = [
     id: 'press',
     title: 'Press & Media',
     desc: 'Interviews, features, press kit, media inquiries',
-    icon: '📰',
+    Icon: NewspaperIcon,
     email: 'press@abxpression.com',
     color: 'ab-purple',
     href: 'mailto:press@abxpression.com',
@@ -41,7 +51,7 @@ const contactMethods = [
     id: 'general',
     title: 'General Inquiries',
     desc: 'Collabs, sync licensing, brand partnerships, other',
-    icon: '💌',
+    Icon: EnvelopeIcon,
     email: 'abxpressionworkmusic@gmail.com',
     color: 'ab-gold',
     href: 'mailto:abxpressionworkmusic@gmail.com',
@@ -49,12 +59,12 @@ const contactMethods = [
 ]
 
 const socialLinks = [
-  { name: 'Instagram', icon: '📸', url: 'https://instagram.com/abxpression', color: 'from-purple-600 via-pink-600 to-orange-600' },
-  { name: 'YouTube', icon: '▶️', url: 'https://youtube.com/@abxpression', color: 'from-red-600 to-red-700' },
-  { name: 'TikTok', icon: '🎵', url: 'https://tiktok.com/@ab_theartist', color: 'from-pink-600 via-purple-600 to-blue-600' },
-  { name: 'Twitter/X', icon: '🐦', url: 'https://twitter.com/abxpression', color: 'from-blue-600 to-blue-700' },
-  { name: 'BeatStars', icon: '🎹', url: 'https://beatstars.com/abundantbeatzz', color: 'from-yellow-600 to-amber-700' },
-  { name: 'Spotify', icon: '🎵', url: 'https://open.spotify.com/artist/abxpression', color: 'from-green-600 to-green-700' },
+  { name: 'Instagram', Icon: CameraIcon, url: 'https://instagram.com/abxpression', color: 'from-purple-600 via-pink-600 to-orange-600' },
+  { name: 'YouTube', Icon: NoteIcon, url: 'https://youtube.com/@abxpression', color: 'from-red-600 to-red-700' },
+  { name: 'TikTok', Icon: NoteIcon, url: 'https://tiktok.com/@ab_theartist', color: 'from-pink-600 via-purple-600 to-blue-600' },
+  { name: 'Twitter/X', Icon: XMarkIcon, url: 'https://twitter.com/abxpression', color: 'from-blue-600 to-blue-700' },
+  { name: 'BeatStars', Icon: KeysIcon, url: 'https://beatstars.com/abundantbeatzz', color: 'from-yellow-600 to-amber-700' },
+  { name: 'Spotify', Icon: NoteIcon, url: 'https://open.spotify.com/artist/abxpression', color: 'from-green-600 to-green-700' },
 ]
 
 export function Contact() {
@@ -167,7 +177,7 @@ export function Contact() {
     <section 
       ref={sectionRef} 
       id="contact"
-      className="relative min-h-screen bg-ab-black"
+      className="relative min-h-screen bg-ab-black overflow-hidden"
       aria-labelledby="contact-heading"
     >
       {/* Background */}
@@ -203,9 +213,11 @@ export function Contact() {
                 key={method.id}
                 className="contact-method group relative glass-gold rounded-3xl p-8 transition-all duration-500 hover:border-ab-gold/30 hover:scale-[1.02]"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-transparent via-{method.color}/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl" />
+                <div className={clsx('absolute inset-0 bg-gradient-to-br from-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl', CONTACT_ACCENTS[method.color].viaFaint)} />
                 <div className="relative z-10">
-                  <div className="text-4xl mb-4 filter drop-shadow-[0_0_20px_rgba(212,168,67,0.5)]">{method.icon}</div>
+                  <div className="mb-4 inline-flex drop-shadow-[0_0_20px_rgba(212,168,67,0.5)]">
+                    <method.Icon className="w-9 h-9 text-ab-gold" />
+                  </div>
                   <h3 className="text-xl font-bold text-white mb-2">{method.title}</h3>
                   <p className="text-ab-white/60 text-sm mb-4">{method.desc}</p>
                   <a
@@ -216,7 +228,7 @@ export function Contact() {
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                   </a>
                 </div>
-                <div className={`absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-${method.color} to-transparent transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left`} aria-hidden="true" />
+                <div className={clsx('absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent to-transparent transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left', CONTACT_ACCENTS[method.color].via)} aria-hidden="true" />
               </article>
             ))}
           </div>
@@ -270,10 +282,10 @@ export function Contact() {
                   className="form-input w-full px-4 py-3 bg-ab-dark-gray border border-ab-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-ab-gold focus:border-transparent transition-all appearance-none bg-no-repeat bg-right pr-10"
                   disabled={formState === 'submitting'}
                 >
-                  <option value="booking">🎤 Booking & Features</option>
-                  <option value="production">🎹 Production & Beats</option>
-                  <option value="press">📰 Press & Media</option>
-                  <option value="general">💌 General Inquiry</option>
+                  <option value="booking">Booking & Features</option>
+                  <option value="production">Production & Beats</option>
+                  <option value="press">Press & Media</option>
+                  <option value="general">General Inquiry</option>
                 </select>
               </div>
               
@@ -344,7 +356,9 @@ export function Contact() {
                     aria-label={`Follow on ${social.name}`}
                   >
                     <div className={`absolute inset-0 bg-gradient-to-r ${social.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
-                    <div className="relative z-10 w-12 h-12 rounded-xl flex items-center justify-center text-2xl bg-ab-dark-gray group-hover:scale-110 transition-transform duration-300" aria-hidden="true">{social.icon}</div>
+                    <div className="relative z-10 w-12 h-12 rounded-xl flex items-center justify-center bg-ab-dark-gray group-hover:scale-110 transition-transform duration-300" aria-hidden="true">
+                      <social.Icon className="w-5 h-5 text-white" />
+                    </div>
                     <div className="relative z-10 flex-1">
                       <span className="font-medium text-white group-hover:text-ab-gold transition-colors">{social.name}</span>
                       <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-ab-gold transition-all duration-300 group-hover:w-full" aria-hidden="true" />

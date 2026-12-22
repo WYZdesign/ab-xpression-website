@@ -12,13 +12,15 @@ export function Providers({ children }: { children: ReactNode }) {
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      direction: 'vertical',
-      gestureDirection: 'vertical',
-      smooth: true,
-      mouseMultiplier: 1,
-      smoothTouch: false,
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      wheelMultiplier: 1,
       touchMultiplier: 2,
       infinite: false,
+      // Current Lenis API drops the old smooth/smoothTouch toggles in
+      // favor of always-smooth wheel scrolling plus this explicit
+      // opt-out -- honors prefers-reduced-motion automatically.
+      respectReducedMotion: true,
     })
 
     function raf(time: number) {

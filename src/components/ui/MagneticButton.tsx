@@ -1,14 +1,17 @@
 'use client'
 
-import { useRef, useEffect, MouseEvent, ReactNode } from 'react'
+import { useRef, useEffect, ReactNode, MouseEvent as ReactMouseEvent } from 'react'
 import { gsap } from 'gsap'
 import { clsx } from 'clsx'
 
-interface MagneticButtonProps {
+export interface MagneticButtonProps {
   children: ReactNode
   className?: string
-  onClick?: () => void
+  onClick?: (e: ReactMouseEvent<HTMLElement>) => void
   href?: string
+  target?: string
+  rel?: string
+  type?: 'button' | 'submit' | 'reset'
   variant?: 'gold' | 'teal' | 'purple' | 'outline' | 'ghost'
   size?: 'sm' | 'md' | 'lg' | 'xl'
   disabled?: boolean
@@ -20,21 +23,27 @@ export function MagneticButton({
   className,
   onClick,
   href,
+  target,
+  rel,
+  type = 'button',
   variant = 'gold',
   size = 'md',
   disabled = false,
   'aria-label': ariaLabel,
 }: MagneticButtonProps) {
-  const ref = useRef<HTMLAnchorElement | HTMLButtonElement>(null)
+  // A single element ref typed as the union of both possible tags --
+  // the ref callback below narrows it at attach time, so this stays
+  // one ref no matter which tag actually renders.
+  const ref = useRef<HTMLAnchorElement | HTMLButtonElement | null>(null)
   const boundsRef = useRef<DOMRect | null>(null)
 
   useEffect(() => {
     const element = ref.current
     if (!element || disabled) return
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = (e: globalThis.MouseEvent) => {
       if (!boundsRef.current) return
-      
+
       const { left, top, width, height } = boundsRef.current
       const centerX = left + width / 2
       const centerY = top + height / 2
@@ -62,19 +71,19 @@ export function MagneticButton({
       boundsRef.current = element.getBoundingClientRect()
     }
 
-    element.addEventListener('mousemove', handleMouseMove)
+    element.addEventListener('mousemove', handleMouseMove as EventListener)
     element.addEventListener('mouseleave', handleMouseLeave)
     element.addEventListener('mouseenter', handleMouseEnter)
 
     return () => {
-      element.removeEventListener('mousemove', handleMouseMove)
+      element.removeEventListener('mousemove', handleMouseMove as EventListener)
       element.removeEventListener('mouseleave', handleMouseLeave)
       element.removeEventListener('mouseenter', handleMouseEnter)
     }
   }, [disabled])
 
-  const baseStyles = 'relative inline-flex items-center justify-center font-medium transition-all duration-300 ease-out overflow-hidden magnetic cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ab-black'
-  
+  const baseStyles = 'group relative inline-flex items-center justify-center font-medium transition-all duration-300 ease-out overflow-hidden magnetic cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ab-black disabled:opacity-50 disabled:cursor-not-allowed'
+
   const variantStyles = {
     gold: 'bg-gradient-to-r from-ab-gold to-ab-gold-light text-ab-black hover:from-ab-gold-light hover:to-ab-gold focus-visible:ring-ab-gold shadow-lg shadow-ab-gold/20',
     teal: 'bg-gradient-to-r from-ab-teal to-ab-teal-light text-ab-black hover:from-ab-teal-light hover:to-ab-teal focus-visible:ring-ab-teal shadow-lg shadow-ab-teal/20',
@@ -90,21 +99,42 @@ export function MagneticButton({
     xl: 'px-10 py-5 text-xl gap-4',
   }
 
-  const isLink = !!href
-  const Component = isLink ? 'a' : 'button'
+  const sharedProps = {
+    onClick,
+    'aria-label': ariaLabel,
+    className: clsx(baseStyles, variantStyles[variant], sizeStyles[size], className),
+    style: { willChange: 'transform' } as const,
+  }
 
-  return (
-    <Component
-      ref={ref}
-      href={href}
-      onClick={onClick}
-      disabled={disabled && !isLink}
-      aria-label={ariaLabel}
-      className={clsx(baseStyles, variantStyles[variant], sizeStyles[size], className)}
-      style={{ willChange: 'transform' }}
-    >
+  const content = (
+    <>
       <span className="relative z-10">{children}</span>
       <span className="absolute inset-0 bg-gradient-to-r from-ab-gold/20 to-ab-teal/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
-    </Component>
+    </>
+  )
+
+  if (href) {
+    return (
+      <a
+        ref={(el) => { ref.current = el }}
+        href={href}
+        target={target}
+        rel={rel}
+        {...sharedProps}
+      >
+        {content}
+      </a>
+    )
+  }
+
+  return (
+    <button
+      ref={(el) => { ref.current = el }}
+      type={type}
+      disabled={disabled}
+      {...sharedProps}
+    >
+      {content}
+    </button>
   )
 }

@@ -5,9 +5,22 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { MicIcon, KeysIcon, FaderIcon, MegaphoneIcon, DanceIcon, CameraIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
+
+// Tailwind's compiler only generates a utility class it can find as a
+// literal string in source -- `hover:border-${role.color}/50` never
+// matches anything because the concatenated class name never appears
+// verbatim. This lookup gives it the full literal class string for
+// each of the three brand accents instead, so the hover border, glow
+// and underline actually render.
+const ROLE_ACCENTS: Record<string, { border: string; via: string; viaFaint: string; glow: string }> = {
+  'ab-gold': { border: 'hover:border-ab-gold/50', via: 'via-ab-gold', viaFaint: 'via-ab-gold/5', glow: 'drop-shadow-[0_0_20px_rgba(212,168,67,0.6)]' },
+  'ab-teal': { border: 'hover:border-ab-teal/50', via: 'via-ab-teal', viaFaint: 'via-ab-teal/5', glow: 'drop-shadow-[0_0_20px_rgba(0,191,166,0.6)]' },
+  'ab-purple': { border: 'hover:border-ab-purple/50', via: 'via-ab-purple', viaFaint: 'via-ab-purple/5', glow: 'drop-shadow-[0_0_20px_rgba(107,63,160,0.6)]' },
+}
 
 const journeyData = [
   { year: '2004', title: 'Started Writing', desc: 'Began writing lyrics at 16, using music as therapy and self-expression' },
@@ -21,12 +34,12 @@ const journeyData = [
 ]
 
 const roles = [
-  { icon: '🎤', title: 'Melodic Rap Artist', desc: '20+ years crafting authentic melodic hip-hop with conscious lyrics', color: 'ab-gold' },
-  { icon: '🎹', title: 'Producer / Beat Maker', desc: '12+ years producing, 500+ beats crafted across genres', color: 'ab-teal' },
-  { icon: '🎚️', title: 'Mix & Master Engineer', desc: 'Professional mixing/mastering for artists worldwide, radio-ready quality', color: 'ab-purple' },
-  { icon: '🗣️', title: 'Motivational Speaker', desc: 'Mental health advocate, youth mentor, abundance mindset coach', color: 'ab-gold' },
-  { icon: '💃', title: 'Dancer / Performer', desc: 'Dynamic stage presence, choreography, music video direction', color: 'ab-teal' },
-  { icon: '📸', title: 'Model / Creative', desc: 'Runway, editorial, brand campaigns - visual storytelling', color: 'ab-purple' },
+  { Icon: MicIcon, title: 'Melodic Rap Artist', desc: '20+ years crafting authentic melodic hip-hop with conscious lyrics', color: 'ab-gold' },
+  { Icon: KeysIcon, title: 'Producer / Beat Maker', desc: '12+ years producing, 500+ beats crafted across genres', color: 'ab-teal' },
+  { Icon: FaderIcon, title: 'Mix & Master Engineer', desc: 'Professional mixing/mastering for artists worldwide, radio-ready quality', color: 'ab-purple' },
+  { Icon: MegaphoneIcon, title: 'Motivational Speaker', desc: 'Mental health advocate, youth mentor, abundance mindset coach', color: 'ab-gold' },
+  { Icon: DanceIcon, title: 'Dancer / Performer', desc: 'Dynamic stage presence, choreography, music video direction', color: 'ab-teal' },
+  { Icon: CameraIcon, title: 'Model / Creative', desc: 'Runway, editorial, brand campaigns - visual storytelling', color: 'ab-purple' },
 ]
 
 export function About() {
@@ -37,19 +50,61 @@ export function About() {
     if (!section) return
 
     const ctx = gsap.context(() => {
-      // Pin the timeline
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top top',
-        end: '+=3000',
-        pin: '.timeline-pin',
-        pinSpacing: true,
-        scrub: 1,
+      // The 3000px pin below holds the whole timeline in place while the
+      // page scrolls through it -- on a short mobile viewport that reads
+      // as "the page is stuck," since it's 3.5+ screen-heights of scroll
+      // that visibly does almost nothing (exactly the "weird scrolling"
+      // feeling to avoid). Pin it on desktop only; on mobile the timeline
+      // just flows normally and each item still reveals itself via its
+      // own per-item ScrollTrigger below, pin or no pin.
+      ScrollTrigger.matchMedia({
+        '(min-width: 768px)': () => {
+          ScrollTrigger.create({
+            trigger: section,
+            start: 'top top',
+            end: '+=3000',
+            pin: '.timeline-pin',
+            pinSpacing: true,
+            scrub: 1,
+          })
+
+          gsap.fromTo('.timeline-progress',
+            { scaleY: 0, transformOrigin: 'top center' },
+            {
+              scaleY: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top top',
+                end: '+=3000',
+                scrub: 1,
+              },
+            }
+          )
+        },
+        '(max-width: 767px)': () => {
+          // No pin on mobile -- just fill the progress line as the
+          // (normally-flowing) timeline scrolls past, same visual result
+          // without the forced extra scroll distance.
+          gsap.fromTo('.timeline-progress',
+            { scaleY: 0, transformOrigin: 'top center' },
+            {
+              scaleY: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '.timeline-pin',
+                start: 'top 70%',
+                end: 'bottom 70%',
+                scrub: 1,
+              },
+            }
+          )
+        },
       })
 
       // Animate timeline items
       gsap.utils.toArray('.timeline-item').forEach((item: any, i) => {
-        gsap.fromTo(item, 
+        gsap.fromTo(item,
           { x: i % 2 === 0 ? -100 : 100, opacity: 0 },
           {
             x: 0,
@@ -66,21 +121,6 @@ export function About() {
           }
         )
       })
-
-      // Progress line
-      gsap.fromTo('.timeline-progress',
-        { scaleY: 0, transformOrigin: 'top center' },
-        {
-          scaleY: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: '+=3000',
-            scrub: 1,
-          },
-        }
-      )
 
       // Roles hover effect
       gsap.utils.toArray('.role-card').forEach((card: any) => {
@@ -100,7 +140,7 @@ export function About() {
     <section 
       ref={sectionRef} 
       id="about"
-      className="relative min-h-screen bg-ab-black"
+      className="relative min-h-screen bg-ab-black overflow-hidden"
       aria-labelledby="about-heading"
     >
       {/* Background atmosphere */}
@@ -131,24 +171,28 @@ export function About() {
         {/* Roles Grid */}
         <ScrollReveal stagger={0.1} y={30} className="mb-24">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {roles.map((role, i) => (
-              <div
-                key={role.title}
-                ref={(el) => (el ? (document.querySelectorAll('.role-card')[i] = el) : null)}
-                className={`role-card group relative glass-gold p-8 rounded-3xl overflow-hidden transition-all duration-500 hover:border-${role.color}/50`}
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-transparent via-${role.color}/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="relative z-10">
-                  <div className="text-5xl mb-4 filter drop-shadow-[0_0_20px_${role.color}]">{role.icon}</div>
-                  <h3 className="text-xl font-bold text-white mb-2">{role.title}</h3>
-                  <p className="text-ab-white/70 leading-relaxed">{role.desc}</p>
+            {roles.map((role) => {
+              const accent = ROLE_ACCENTS[role.color]
+              return (
+                <div
+                  key={role.title}
+                  className={clsx('role-card group relative glass-gold p-8 rounded-3xl overflow-hidden transition-all duration-500', accent.border)}
+                >
+                  <div className={clsx('absolute inset-0 bg-gradient-to-br from-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500', accent.viaFaint)} />
+                  <div className="relative z-10">
+                    <div className={clsx('mb-4 inline-flex', accent.glow)}>
+                      <role.Icon className={clsx('w-10 h-10', role.color === 'ab-gold' && 'text-ab-gold', role.color === 'ab-teal' && 'text-ab-teal', role.color === 'ab-purple' && 'text-ab-purple')} />
+                    </div>
+                    <h3 className="text-xl font-bold text-white mb-2">{role.title}</h3>
+                    <p className="text-ab-white/70 leading-relaxed">{role.desc}</p>
+                  </div>
+                  <div
+                    className={clsx('absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent to-transparent transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left', accent.via)}
+                    aria-hidden="true"
+                  />
                 </div>
-                <div 
-                  className={`absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-${role.color} to-transparent transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left`}
-                  aria-hidden="true"
-                />
-              </div>
-            ))}
+              )
+            })}
           </div>
         </ScrollReveal>
 
@@ -179,8 +223,12 @@ export function About() {
                         <h4 className="text-lg md:text-xl font-bold text-white mb-2">{item.title}</h4>
                         <p className="text-ab-white/70 leading-relaxed">{item.desc}</p>
                       </div>
-                      <div 
-                        className="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-ab-gold"
+                      {/* Connector dot for the desktop alternating-sides layout only --
+                          the inline left offset below assumes that layout, so on mobile
+                          (single column, no alternating sides) it would otherwise land
+                          off to the side of the screen for no reason. */}
+                      <div
+                        className="hidden md:block absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-ab-gold"
                         style={{ left: i % 2 === 0 ? 'calc(100% + 20px)' : 'calc(-100% - 24px)' }}
                         aria-hidden="true"
                       />

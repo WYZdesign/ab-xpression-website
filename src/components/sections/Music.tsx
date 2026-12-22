@@ -5,6 +5,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { NoteIcon, CloudIcon, BoxIcon, type IconProps } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -77,13 +78,13 @@ const albums = [
   },
 ]
 
-const platforms = [
-  { name: 'Spotify', icon: '🎵', color: '#1DB954', url: 'https://open.spotify.com/artist/abxpression' },
-  { name: 'Apple Music', icon: '🍎', color: '#FA233B', url: 'https://music.apple.com/artist/abxpression' },
-  { name: 'SoundCloud', icon: '☁️', color: '#FF5500', url: 'https://soundcloud.com/abxpression' },
-  { name: 'YouTube', icon: '▶️', color: '#FF0000', url: 'https://youtube.com/@abxpression' },
-  { name: 'BeatStars', icon: '🎹', color: '#D4A843', url: 'https://beatstars.com/abundantbeatzz' },
-  { name: 'DistroKid', icon: '📦', color: '#00BFA6', url: 'https://distrokid.com/hyperfollow/kiiingabundance' },
+const platforms: { name: string; Icon: (props: IconProps) => ReturnType<typeof NoteIcon>; color: string; url: string }[] = [
+  { name: 'Spotify', Icon: NoteIcon, color: '#1DB954', url: 'https://open.spotify.com/artist/abxpression' },
+  { name: 'Apple Music', Icon: NoteIcon, color: '#FA233B', url: 'https://music.apple.com/artist/abxpression' },
+  { name: 'SoundCloud', Icon: CloudIcon, color: '#FF5500', url: 'https://soundcloud.com/abxpression' },
+  { name: 'YouTube', Icon: NoteIcon, color: '#FF0000', url: 'https://youtube.com/@abxpression' },
+  { name: 'BeatStars', Icon: NoteIcon, color: '#D4A843', url: 'https://beatstars.com/abundantbeatzz' },
+  { name: 'DistroKid', Icon: BoxIcon, color: '#00BFA6', url: 'https://distrokid.com/hyperfollow/kiiingabundance' },
 ]
 
 export function Music() {
@@ -175,7 +176,7 @@ export function Music() {
     <section 
       ref={sectionRef} 
       id="music"
-      className="relative min-h-screen bg-ab-black"
+      className="relative min-h-screen bg-ab-black overflow-hidden"
       aria-labelledby="music-heading"
     >
       {/* Background */}
@@ -294,7 +295,9 @@ export function Music() {
                 className="platform-card group relative glass-gold p-6 rounded-2xl text-center transition-all duration-500 hover:border-ab-gold/50 hover:scale-105"
                 aria-label={`Open ${platform.name}`}
               >
-                <span className="text-4xl mb-3 block filter drop-shadow-[0_0_20px_rgba(212,168,67,0.5)]" aria-hidden="true">{platform.icon}</span>
+                <span className="mb-3 flex justify-center drop-shadow-[0_0_20px_rgba(212,168,67,0.5)]" aria-hidden="true">
+                  <platform.Icon className="w-8 h-8" style={{ color: platform.color }} />
+                </span>
                 <span className="font-medium text-white group-hover:text-ab-gold transition-colors">{platform.name}</span>
                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-ab-gold transition-all duration-300 group-hover:w-full" aria-hidden="true" />
               </a>

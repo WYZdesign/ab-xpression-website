@@ -168,7 +168,7 @@ export function Videos() {
     <section 
       ref={sectionRef} 
       id="videos"
-      className="relative min-h-screen bg-ab-black"
+      className="relative min-h-screen bg-ab-black overflow-hidden"
       aria-labelledby="videos-heading"
     >
       {/* Background */}
@@ -378,7 +378,7 @@ export function Videos() {
 
             <div className="p-8">
               <span className="text-xs font-medium text-ab-gold tracking-widest uppercase mb-2 block">{activeVideo.platform}</span>
-              <h2 id="video-title" className="text-3xl font-bold text-white mb-3">{activeVideo.title}</h3>
+              <h2 id="video-title" className="text-3xl font-bold text-white mb-3">{activeVideo.title}</h2>
               <p className="text-ab-white/70 mb-6">{activeVideo.desc}</p>
               
               <div className="flex flex-wrap gap-4 text-sm text-ab-white/50">
