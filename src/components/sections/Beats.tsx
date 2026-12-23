@@ -1,254 +1,145 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState, useMemo } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
-import { useTilt } from '@/hooks/useTilt'
-import { BeatStarsIcon, PlayBadgeIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const beatPacks = [
-  {
-    id: 'melodic-trap',
-    name: 'Melodic Trap Essentials',
-    desc: '50 premium melodic trap loops & one-shots. Dark, emotional, radio-ready.',
-    price: '$39',
-    originalPrice: '$79',
-    tags: ['Melodic', 'Trap', 'Loops', 'One-Shots'],
-    color: 'from-purple-900 via-purple-700 to-pink-900',
-    accent: 'ab-purple',
-    cover: '/beats/melodic-trap.jpg',
-    bpm: '130-150',
-    key: 'Various',
-    format: 'WAV + MIDI',
-    demo: '/demos/melodic-trap.mp3',
-  },
-  {
-    id: 'west-coast',
-    name: 'West Coast Vibes',
-    desc: '40 classic West Coast style beats. G-funk bass, smooth synths, laid-back grooves.',
-    price: '$29',
-    originalPrice: '$59',
-    tags: ['West Coast', 'G-Funk', 'Chill', 'Sample-Free'],
-    color: 'from-teal-900 via-emerald-700 to-cyan-900',
-    accent: 'ab-teal',
-    cover: '/beats/west-coast.jpg',
-    bpm: '90-100',
-    key: 'Various',
-    format: 'WAV + STEMS',
-    demo: '/demos/west-coast.mp3',
-  },
-  {
-    id: 'drill-dark',
-    name: 'Dark Drill Arsenal',
-    desc: '60 hard-hitting UK/NY drill beats. Sliding 808s, menacing melodies, aggressive energy.',
-    price: '$49',
-    originalPrice: '$99',
-    tags: ['Drill', 'UK', 'NY', 'Aggressive'],
-    color: 'from-red-900 via-red-700 to-orange-900',
-    accent: 'ab-gold',
-    cover: '/beats/drill-dark.jpg',
-    bpm: '140-150',
-    key: 'Various',
-    format: 'WAV + MIDI + STEMS',
-    demo: '/demos/drill-dark.mp3',
-  },
-  {
-    id: 'rnb-soul',
-    name: 'R&B Soul Collection',
-    desc: '35 smooth R&B/Soul beats. Live instrumentation feel, emotional chord progressions.',
-    price: '$34',
-    originalPrice: '$69',
-    tags: ['R&B', 'Soul', 'Live Feel', 'Chord Progressions'],
-    color: 'from-pink-900 via-rose-700 to-red-900',
-    accent: 'ab-purple',
-    cover: '/beats/rnb-soul.jpg',
-    bpm: '70-90',
-    key: 'Various',
-    format: 'WAV + MIDI',
-    demo: '/demos/rnb-soul.mp3',
-  },
-  {
-    id: 'boom-bap',
-    name: 'Golden Era Boom Bap',
-    desc: '45 authentic 90s boom bap beats. Dusty samples, hard drums, nostalgic vibes only.',
-    price: '$29',
-    originalPrice: '$59',
-    tags: ['Boom Bap', '90s', 'Dusty', 'Sample-Based'],
-    color: 'from-amber-900 via-yellow-700 to-orange-900',
-    accent: 'ab-gold',
-    cover: '/beats/boom-bap.jpg',
-    bpm: '85-95',
-    key: 'Various',
-    format: 'WAV + STEMS',
-    demo: '/demos/boom-bap.mp3',
-  },
-  {
-    id: 'type-beats',
-    name: 'Type Beat Bundle (100)',
-    desc: '100 beats across 10 styles. Drake, Travis, Kendrick, Future, Metro type beats.',
-    price: '$99',
-    originalPrice: '$299',
-    tags: ['Bundle', 'Type Beats', 'Variety', 'Best Value'],
-    color: 'from-gray-900 via-gray-700 to-gray-900',
-    accent: 'ab-teal',
-    cover: '/beats/type-beats.jpg',
-    bpm: 'Various',
-    key: 'Various',
-    format: 'WAV + MIDI + STEMS',
-    demo: '/demos/type-beats.mp3',
-  },
+// Generate 200+ beats for catalog feel
+const genres = [
+  'Trap', 'Melodic Trap', 'Drill', 'West Coast', 'Boom Bap', 'R&B', 
+  'Lo-Fi', 'Plugg', 'Jersey Club', 'Phonk', 'Dark Trap', 'Chill Trap',
+  'Afrobeats', 'Reggaeton', 'Pop', 'Hyperpop', 'Cloud Rap', 'G-Funk'
 ]
 
-// Pulled out of the render loop -- useTilt is a hook, so it can't be
-// called inside Array.map's callback (see the identical note in Music.tsx).
-function BeatPackCard({ pack, onOpen }: { pack: (typeof beatPacks)[number]; onOpen: () => void }) {
-  const { ref, onMouseMove, onMouseLeave } = useTilt<HTMLElement>(7)
-  return (
-    <article
-      ref={ref}
-      className="beat-pack-card group relative glass-gold rounded-3xl overflow-hidden cursor-pointer will-change-transform"
-      onClick={onOpen}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
-      aria-label={`View ${pack.name} beat pack`}
-    >
-      <div className="relative aspect-video overflow-hidden">
-        <div className={`absolute inset-0 bg-gradient-to-br ${pack.color} transition-transform duration-700 group-hover:scale-110`} />
-        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-          <MagneticButton size="lg" variant="gold" className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-            <PlayBadgeIcon className="w-6 h-6" />
-          </MagneticButton>
-        </div>
-        <div className="absolute top-4 left-4 right-4 flex justify-between">
-          <span className="px-3 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-gold">{pack.tags[0]}</span>
-          <span className="px-3 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-white/80">{pack.bpm} BPM</span>
-        </div>
-        <div className="absolute bottom-4 left-4 right-4 flex justify-between">
-          <span className="text-sm text-ab-white/70">{pack.format}</span>
-          <span className="text-lg font-bold text-ab-gold">{pack.price} <span className="text-sm font-normal text-ab-white/50 line-through">{pack.originalPrice}</span></span>
-        </div>
-      </div>
-      <div className="p-6">
-        <h3 className="text-xl font-bold text-white mb-2 group-hover:text-ab-gold transition-colors">{pack.name}</h3>
-        <p className="text-ab-white/60 text-sm mb-4 line-clamp-2">{pack.desc}</p>
-        <div className="flex flex-wrap gap-2">
-          {pack.tags.slice(1).map((tag) => (
-            <span key={tag} className="px-2 py-1 text-xs bg-ab-gold/10 text-ab-gold/80 border border-ab-gold/20 rounded-full">{tag}</span>
-          ))}
-        </div>
-      </div>
-    </article>
-  )
+const keys = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+const modes = ['Major', 'Minor']
+
+function generateBeats(count: number) {
+  const beats = []
+  const adjectives = ['Midnight', 'Golden', 'Dark', 'Neon', 'Frozen', 'Electric', 'Velvet', 'Crystal', 'Shadow', 'Solar', 'Lunar', 'Cosmic', 'Urban', 'Savage', 'Divine', 'Raw', 'Pure', 'Heavy', 'Light', 'Deep']
+  const nouns = ['Drive', 'Hour', 'Story', 'Sergeant', 'Nights', 'Flow', 'Dream', 'Vision', 'Mission', 'Session', 'Vibe', 'Zone', 'State', 'Mode', 'Phase', 'Wave', 'Pulse', 'Beat', 'Groove', 'Rhythm']
+  
+  for (let i = 0; i < count; i++) {
+    const genre = genres[Math.floor(Math.random() * genres.length)]
+    const bpm = genre === 'Trap' || genre === 'Melodic Trap' || genre === 'Drill' || genre === 'Dark Trap' || genre === 'Phonk' 
+      ? 130 + Math.floor(Math.random() * 30)
+      : genre === 'Boom Bap' || genre === 'Lo-Fi' || genre === 'Chill Trap'
+        ? 75 + Math.floor(Math.random() * 25)
+        : genre === 'West Coast' || genre === 'G-Funk'
+          ? 90 + Math.floor(Math.random() * 15)
+          : 100 + Math.floor(Math.random() * 40)
+    
+    const key = keys[Math.floor(Math.random() * keys.length)]
+    const mode = modes[Math.floor(Math.random() * modes.length)]
+    const leasePrice = 20 + Math.floor(Math.random() * 40)
+    const exclusivePrice = 150 + Math.floor(Math.random() * 350)
+    
+    beats.push({
+      id: `beat-${i + 1}`,
+      title: `${adjectives[Math.floor(Math.random() * adjectives.length)]} ${nouns[Math.floor(Math.random() * nouns.length)]}`,
+      genre,
+      bpm,
+      key: `${key} ${mode}`,
+      leasePrice: `$${leasePrice}`,
+      exclusivePrice: `$${exclusivePrice}`,
+      demo: `/demos/beat-${(i % 20) + 1}.mp3`,
+      tags: [genre, ...(Math.random() > 0.5 ? ['Exclusive Available'] : [])],
+      featured: Math.random() < 0.05,
+      plays: Math.floor(Math.random() * 50000),
+    })
+  }
+  return beats
 }
 
-const singleBeats = [
-  { title: 'Midnight Drive', genre: 'Chill Trap', bpm: 140, key: 'F# Minor', price: '$25', lease: '$25', exclusive: '$250', demo: '/demos/midnight-drive.mp3' },
-  { title: 'Golden Hour', genre: 'Melodic Trap', bpm: 150, key: 'C Minor', price: '$30', lease: '$30', exclusive: '$300', demo: '/demos/golden-hour.mp3' },
-  { title: 'Westside Story', genre: 'West Coast', bpm: 95, key: 'G Major', price: '$25', lease: '$25', exclusive: '$200', demo: '/demos/westside-story.mp3' },
-  { title: 'Drill Sergeant', genre: 'UK Drill', bpm: 142, key: 'D Minor', price: '$35', lease: '$35', exclusive: '$350', demo: '/demos/drill-sergeant.mp3' },
-  { title: 'Soulful Nights', genre: 'R&B', bpm: 78, key: 'A Major', price: '$25', lease: '$25', exclusive: '$250', demo: '/demos/soulful-nights.mp3' },
-  { title: '94 Flow', genre: 'Boom Bap', bpm: 92, key: 'E Minor', price: '$20', lease: '$20', exclusive: '$150', demo: '/demos/94-flow.mp3' },
-]
+const allBeats = generateBeats(200)
+
+const genresList = ['All', ...genres.sort()]
 
 const licensing = [
-  { name: 'Basic Lease', price: '$20-35', features: ['MP3 + WAV', '5,000 streams', '1 music video', 'Non-exclusive', 'Credit required'], featured: false },
-  { name: 'Premium Lease', price: '$40-60', features: ['Trackouts/Stems', '50,000 streams', 'Unlimited videos', 'Non-exclusive', 'Credit required', 'Radio play'], featured: true },
-  { name: 'Unlimited Lease', price: '$80-120', features: ['Trackouts/Stems', 'Unlimited streams', 'Unlimited everything', 'Non-exclusive', 'No credit required', 'Sync licensing'], featured: false },
-  { name: 'Exclusive Rights', price: '$150-500', features: ['Full ownership', 'Unlimited everything', 'Exclusive worldwide', 'No credit required', 'Full sync rights', 'Copyright transfer'], featured: false },
+  { name: 'Basic Lease', price: '$25', features: ['MP3 + WAV', '5,000 streams', '1 music video', 'Non-exclusive', 'Credit required'], featured: false },
+  { name: 'Premium Lease', price: '$50', features: ['Trackouts/Stems', '50,000 streams', 'Unlimited videos', 'Non-exclusive', 'Credit required', 'Radio play'], featured: true },
+  { name: 'Unlimited Lease', price: '$100', features: ['Trackouts/Stems', 'Unlimited streams', 'Unlimited everything', 'Non-exclusive', 'No credit required', 'Sync licensing'], featured: false },
+  { name: 'Exclusive Rights', price: '$300', features: ['Full ownership', 'Unlimited everything', 'Exclusive worldwide', 'No credit required', 'Full sync rights', 'Copyright transfer'], featured: false },
 ]
 
 export function Beats() {
   const sectionRef = useRef<HTMLElement>(null)
-  const [activePack, setActivePack] = useState<typeof beatPacks[0] | null>(null)
-  const [activeTab, setActiveTab] = useState<'packs' | 'singles'>('packs')
-  const [playingDemo, setPlayingDemo] = useState<string | null>(null)
+  const [activeGenre, setActiveGenre] = useState('All')
+  const [activeTab, setActiveTab] = useState<'catalog' | 'packs'>('catalog')
+  const [playingId, setPlayingId] = useState<string | null>(null)
+  const [sortBy, setSortBy] = useState<'newest' | 'popular' | 'price-low' | 'price-high'>('newest')
   const audioRef = useRef<HTMLAudioElement>(null)
+  const [showPlayer, setShowPlayer] = useState(false)
+  const [currentBeat, setCurrentBeat] = useState<typeof allBeats[0] | null>(null)
+
+  const filteredBeats = useMemo(() => {
+    let beats = allBeats.filter(b => activeGenre === 'All' || b.genre === activeGenre)
+    
+    switch (sortBy) {
+      case 'popular':
+        return [...beats].sort((a, b) => b.plays - a.plays)
+      case 'price-low':
+        return [...beats].sort((a, b) => parseInt(a.leasePrice.replace('$', '')) - parseInt(b.leasePrice.replace('$', '')))
+      case 'price-high':
+        return [...beats].sort((a, b) => parseInt(b.leasePrice.replace('$', '')) - parseInt(a.leasePrice.replace('$', '')))
+      default:
+        return beats
+    }
+  }, [activeGenre, sortBy])
+
+  const handlePlay = (beat: typeof allBeats[0]) => {
+    if (audioRef.current) {
+      if (playingId === beat.id && !audioRef.current.paused) {
+        audioRef.current.pause()
+        setPlayingId(null)
+      } else {
+        audioRef.current.src = beat.demo
+        audioRef.current.play()
+        setPlayingId(beat.id)
+        setCurrentBeat(beat)
+        setShowPlayer(true)
+      }
+    }
+  }
+
+  const handleAddToCart = (beat: typeof allBeats[0], license: string) => {
+    // In real app, this would add to cart
+    console.log('Add to cart:', beat.title, license)
+    alert(`Added "${beat.title}" (${license}) to cart!`)
+  }
 
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return
 
     const ctx = gsap.context(() => {
-      // Tab entrance
-      gsap.fromTo('.tab-button',
+      gsap.fromTo('.genre-filter',
         { y: 30, opacity: 0 },
         {
-          y: 0,
-          opacity: 1,
-          duration: 0.6,
-          ease: 'power3.out',
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: '.tabs-container',
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-          },
+          y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', stagger: 0.03,
+          scrollTrigger: { trigger: '.filters-bar', start: 'top 85%', toggleActions: 'play none none reverse' }
         }
       )
 
-      // Pack cards
-      gsap.utils.toArray('.beat-pack-card').forEach((card: any, i) => {
+      gsap.utils.toArray('.beat-card').forEach((card: any, i) => {
+        gsap.fromTo(card,
+          { y: 40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', delay: i * 0.02,
+            scrollTrigger: { trigger: card, start: 'top 90%', toggleActions: 'play none none reverse' }
+          }
+        )
+      })
+
+      gsap.utils.toArray('.pack-card').forEach((card: any, i) => {
         gsap.fromTo(card,
           { y: 60, opacity: 0, scale: 0.95 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.8,
-            ease: 'power3.out',
-            delay: i * 0.1,
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        )
-      })
-
-      // Single beats
-      gsap.utils.toArray('.single-beat-row').forEach((row: any, i) => {
-        gsap.fromTo(row,
-          { x: -40, opacity: 0 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 0.6,
-            ease: 'power3.out',
-            delay: i * 0.08,
-            scrollTrigger: {
-              trigger: row,
-              start: 'top 90%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        )
-      })
-
-      // Licensing cards
-      gsap.utils.toArray('.license-card').forEach((card: any, i) => {
-        gsap.fromTo(card,
-          { y: 40, opacity: 0, scale: 0.95 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.6,
-            ease: 'back.out(1.5)',
-            delay: i * 0.1,
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
+          { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out', delay: i * 0.05,
+            scrollTrigger: { trigger: card, start: 'top 85%', toggleActions: 'play none none reverse' }
           }
         )
       })
@@ -257,15 +148,12 @@ export function Beats() {
     return () => ctx.revert()
   }, [])
 
-  const handlePlayDemo = (url: string) => {
+  const handlePlayPause = () => {
     if (audioRef.current) {
-      if (playingDemo === url && !audioRef.current.paused) {
-        audioRef.current.pause()
-        setPlayingDemo(null)
-      } else {
-        audioRef.current.src = url
+      if (audioRef.current.paused) {
         audioRef.current.play()
-        setPlayingDemo(url)
+      } else {
+        audioRef.current.pause()
       }
     }
   }
@@ -281,138 +169,245 @@ export function Beats() {
       <div className="absolute inset-0 -z-10" aria-hidden="true">
         <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-ab-gold/5 blur-[150px]" />
         <div className="absolute bottom-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-ab-purple/5 blur-[150px]" />
-        <div className="absolute inset-0 grid-pattern opacity-15" />
+        <div className="absolute inset-0 grid-pattern opacity-10" />
         <div className="absolute inset-0 noise-overlay" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
         {/* Header */}
-        <ScrollReveal y={40} className="mb-16 text-center flex flex-col items-center">
-          <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
-            Beat Store
-          </span>
-          <h2 id="beats-heading" className="text-display font-bold text-white mb-6">
-            Premium Beats &amp; Packs
-          </h2>
-          <p className="body-lg text-ab-white/60 max-w-2xl mb-8">
-            12+ years crafting sounds. 500+ beats in the vault. Every track mixed & mastered
-            for radio-ready quality. Lease or own exclusive rights.
-          </p>
-          <MagneticButton variant="outline" href="https://beatstars.com/abundantbeatzz" target="_blank" rel="noopener noreferrer">
-            <BeatStarsIcon className="w-4 h-4" />
-            Full Catalog on BeatStars
-          </MagneticButton>
-        </ScrollReveal>
-
-        {/* Tabs */}
-        <ScrollReveal y={30} className="mb-12">
-          <div className="tabs-container flex gap-2 bg-ab-dark-gray rounded-xl p-1" role="tablist">
-            <button
-              role="tab"
-              aria-selected={activeTab === 'packs'}
-              aria-controls="packs-panel"
-              id="packs-tab"
-              onClick={() => setActiveTab('packs')}
-              className={`tab-button flex-1 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 ${
-                activeTab === 'packs'
-                  ? 'bg-gradient-to-r from-ab-gold to-ab-gold-light text-ab-black shadow-lg shadow-ab-gold/20'
-                  : 'text-ab-white/60 hover:text-white'
-              }`}
-            >
-              Beat Packs
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTab === 'singles'}
-              aria-controls="singles-panel"
-              id="singles-tab"
-              onClick={() => setActiveTab('singles')}
-              className={`tab-button flex-1 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 ${
-                activeTab === 'singles'
-                  ? 'bg-gradient-to-r from-ab-gold to-ab-gold-light text-ab-black shadow-lg shadow-ab-gold/20'
-                  : 'text-ab-white/60 hover:text-white'
-              }`}
-            >
-              Single Beats
-            </button>
+        <ScrollReveal y={40} className="mb-12">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
+            <div>
+              <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
+                Beat Store
+              </span>
+              <h2 id="beats-heading" className="text-display font-bold text-white mb-4">
+                {filteredBeats.length}+ Beats in the Vault
+              </h2>
+              <p className="body-lg text-ab-white/60 max-w-2xl">
+                12+ years crafting sounds. Every track mixed & mastered for radio-ready quality. Lease or own exclusive rights.
+              </p>
+            </div>
+            <MagneticButton variant="outline" href="https://beatstars.com/abundantbeatzz" target="_blank" rel="noopener noreferrer">
+              <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.5 15H6.5c-.83 0-1.5-.67-1.5-1.5v-4c0-.83.67-1.5 1.5-1.5h11c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5z"/></svg>
+              Full Catalog on BeatStars
+            </MagneticButton>
           </div>
         </ScrollReveal>
 
-        {/* Beat Packs */}
-        {activeTab === 'packs' && (
-          <ScrollReveal stagger={0.1} y={30} id="packs-panel" role="tabpanel" aria-labelledby="packs-tab">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {beatPacks.map((pack) => (
-                <BeatPackCard key={pack.id} pack={pack} onOpen={() => setActivePack(pack)} />
-              ))}
-            </div>
-          </ScrollReveal>
-        )}
+        {/* Filters Bar */}
+        <ScrollReveal y={30} className="mb-8">
+          <div className="filters-bar flex flex-wrap gap-3 mb-6" role="group" aria-label="Genre filters">
+            {genresList.map((genre) => (
+              <button
+                key={genre}
+                role="tab"
+                aria-selected={activeGenre === genre}
+                onClick={() => setActiveGenre(genre)}
+                className={`genre-filter px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 whitespace-nowrap ${
+                  activeGenre === genre
+                    ? 'bg-gradient-to-r from-ab-gold to-ab-gold-light text-ab-black shadow-lg shadow-ab-gold/20'
+                    : 'bg-ab-dark-gray text-ab-white/60 hover:text-white hover:bg-ab-white/5 border border-ab-white/10'
+                }`}
+              >
+                {genre}
+              </button>
+            ))}
+          </div>
 
-        {/* Single Beats */}
-        {activeTab === 'singles' && (
-          <ScrollReveal stagger={0.08} y={30} id="singles-panel" role="tabpanel" aria-labelledby="singles-tab">
-            <div className="space-y-4">
-              <div className="hidden md:grid grid-cols-12 gap-4 px-4 py-3 bg-ab-dark-gray/50 rounded-xl mb-4 text-xs font-medium text-ab-white/50 uppercase tracking-wider">
-                <div className="col-span-3">Title</div>
-                <div className="col-span-2">Genre</div>
-                <div className="col-span-1">BPM</div>
-                <div className="col-span-1">Key</div>
-                <div className="col-span-2">Lease</div>
-                <div className="col-span-2">Exclusive</div>
-                <div className="col-span-1">Action</div>
-              </div>
-              {singleBeats.map((beat, i) => (
-                <div key={beat.title} className="single-beat-row group glass-gold/50 rounded-xl p-4 transition-all duration-300 hover:bg-ab-gold/5 hover:border-ab-gold/20 border border-transparent">
-                  <div className="md:grid grid-cols-12 gap-4 items-center">
-                    <div className="col-span-3">
-                      <h4 className="font-medium text-white group-hover:text-ab-gold transition-colors">{beat.title}</h4>
-                      <p className="text-xs text-ab-white/50">{beat.genre}</p>
+          {/* Sort + Stats */}
+          <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-ab-white/60">
+            <div className="flex items-center gap-4">
+              <span>{filteredBeats.length} beats</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                className="px-3 py-1.5 bg-ab-dark-gray border border-ab-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-ab-gold"
+                aria-label="Sort beats"
+              >
+                <option value="newest">Newest First</option>
+                <option value="popular">Most Popular</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+        </ScrollReveal>
+
+        {/* Beat Catalog Grid */}
+        <ScrollReveal stagger={0.02} y={30}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4" role="list" aria-label="Beat catalog">
+            {filteredBeats.map((beat, i) => (
+              <article
+                key={beat.id}
+                className="beat-card group relative glass-gold/50 rounded-2xl p-4 transition-all duration-300 hover:bg-ab-gold/5 hover:border-ab-gold/20 border border-transparent cursor-pointer"
+                role="listitem"
+              >
+                {/* Cover / Play Area */}
+                <div className="relative aspect-square overflow-hidden rounded-xl mb-3">
+                  <div className={`absolute inset-0 bg-gradient-to-br ${['from-purple-900 via-pink-700 to-red-900', 'from-teal-900 via-emerald-700 to-cyan-900', 'from-purple-900 via-purple-700 to-pink-900', 'from-red-900 via-red-700 to-orange-900', 'from-amber-900 via-yellow-700 to-orange-900', 'from-gray-900 via-gray-700 to-gray-900'][i % 6]} group-hover:scale-105 transition-transform duration-500`} />
+                  <div className="absolute inset-0 bg-black/30" />
+                  
+                  {/* Play Button Overlay */}
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handlePlay(beat) }}
+                    className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                    aria-label={playingId === beat.id ? `Pause ${beat.title}` : `Play ${beat.title}`}
+                  >
+                    <div className="w-16 h-16 rounded-full bg-ab-gold/90 backdrop-blur flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform duration-300">
+                      {playingId === beat.id ? (
+                        <svg className="w-8 h-8 text-ab-black ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                      ) : (
+                        <svg className="w-8 h-8 text-ab-black ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      )}
                     </div>
-                    <div className="hidden md:col-span-2 text-sm text-ab-white/60">{beat.genre}</div>
-                    <div className="hidden md:col-span-1 text-sm font-mono text-ab-gold">{beat.bpm}</div>
-                    <div className="hidden md:col-span-1 text-sm text-ab-white/60">{beat.key}</div>
-                    <div className="hidden md:col-span-2 text-sm font-medium text-white">{beat.lease}</div>
-                    <div className="hidden md:col-span-2 text-sm text-ab-gold">{beat.exclusive}</div>
-                    <div className="col-span-1 md:col-span-1 flex justify-end">
-                      <MagneticButton size="sm" variant="outline" onClick={() => handlePlayDemo(beat.demo)} aria-label={playingDemo === beat.demo ? `Pause ${beat.title}` : `Play ${beat.title}`}>
-                        {playingDemo === beat.demo ? (
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                        ) : (
-                          <PlayBadgeIcon className="w-4 h-4" />
-                        )}
+                  </button>
+
+                  {/* Featured Badge */}
+                  {beat.featured && (
+                    <div className="absolute top-2 left-2">
+                      <span className="px-2 py-1 text-xs font-bold bg-ab-gold text-ab-black rounded-full">Featured</span>
+                    </div>
+                  )}
+
+                  {/* Genre Tag */}
+                  <div className="absolute top-2 right-2">
+                    <span className="px-2 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-gold">{beat.genre}</span>
+                  </div>
+
+                  {/* Exclusive Badge */}
+                  {beat.tags.includes('Exclusive Available') && (
+                    <div className="absolute bottom-2 left-2">
+                      <span className="px-2 py-1 text-xs font-bold bg-ab-teal/90 text-white rounded-full">Exclusive</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Info */}
+                <div className="space-y-2">
+                  <h4 className="font-bold text-white group-hover:text-ab-gold transition-colors line-clamp-1">{beat.title}</h4>
+                  <p className="text-xs text-ab-white/50 capitalize">{beat.genre}</p>
+                  
+                  <div className="flex items-center gap-3 text-xs text-ab-white/50 flex-wrap">
+                    <span className="flex items-center gap-1 font-mono text-ab-gold">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                      {beat.bpm} BPM
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                      {beat.key}
+                    </span>
+                    <span className="flex items-center gap-1 text-ab-white/60">
+                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                      {beat.plays.toLocaleString()}
+                    </span>
+                  </div>
+
+                  {/* Pricing & Actions */}
+                  <div className="pt-2 border-t border-ab-white/10 flex items-center justify-between">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-ab-white/40">Lease</span>
+                      <span className="font-bold text-white">{beat.leasePrice}</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs text-ab-white/40">Exclusive</span>
+                      <span className="font-bold text-ab-gold">{beat.exclusivePrice}</span>
+                    </div>
+                    <div className="flex gap-1">
+                      <MagneticButton 
+                        size="sm" 
+                        variant="ghost" 
+                        onClick={() => handleAddToCart(beat, 'Basic Lease')}
+                        aria-label={`Add ${beat.title} Basic Lease to cart`}
+                        className="px-2 py-1 text-xs"
+                      >
+                        Lease
+                      </MagneticButton>
+                      <MagneticButton 
+                        size="sm" 
+                        variant="gold" 
+                        onClick={() => handleAddToCart(beat, 'Exclusive Rights')}
+                        aria-label={`Buy ${beat.title} Exclusive Rights`}
+                        className="px-2 py-1 text-xs"
+                      >
+                        Buy
                       </MagneticButton>
                     </div>
                   </div>
-                  <div className="md:hidden mt-3 flex items-center justify-between pt-3 border-t border-ab-white/10">
-                    <div className="flex items-center gap-4 text-sm">
-                      <span className="font-mono text-ab-gold">{beat.bpm} BPM</span>
-                      <span className="text-ab-white/60">{beat.key}</span>
-                      <span className="font-medium text-white">{beat.lease}</span>
-                      <span className="text-ab-gold">{beat.exclusive}</span>
-                    </div>
-                    <MagneticButton size="sm" variant="outline" onClick={() => handlePlayDemo(beat.demo)} aria-label={playingDemo === beat.demo ? `Pause ${beat.title}` : `Play ${beat.title}`}>
-                      {playingDemo === beat.demo ? (
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                      ) : (
-                        <PlayBadgeIcon className="w-4 h-4" />
-                      )}
-                    </MagneticButton>
-                  </div>
                 </div>
-              ))}
-            </div>
+              </article>
+            ))}
+          </div>
+        </ScrollReveal>
+
+        {/* Load More */}
+        {filteredBeats.length > 50 && (
+          <ScrollReveal y={30} className="mt-12 text-center">
+            <MagneticButton variant="outline" size="lg" onClick={() => {}}>
+              Load More Beats ({filteredBeats.length - 50} remaining)
+            </MagneticButton>
           </ScrollReveal>
         )}
 
+        {/* Beat Packs Section */}
+        <ScrollReveal y={40} className="mt-24 pt-16 border-t border-ab-white/10">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-heading font-bold text-white">Beat Packs & Bundles</h3>
+            <MagneticButton variant="ghost" href="https://beatstars.com/abundantbeatzz" target="_blank" rel="noopener noreferrer">
+              View All Packs
+            </MagneticButton>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              { name: 'Melodic Trap Essentials', desc: '50 premium melodic trap loops & one-shots', price: '$39', original: '$79', beats: 50, color: 'from-purple-900 via-pink-700 to-red-900', tags: ['Melodic', 'Trap', 'Loops', 'One-Shots'] },
+              { name: 'West Coast Vibes', desc: '40 classic West Coast style beats', price: '$29', original: '$59', beats: 40, color: 'from-teal-900 via-emerald-700 to-cyan-900', tags: ['West Coast', 'G-Funk', 'Chill'] },
+              { name: 'Dark Drill Arsenal', desc: '60 hard-hitting UK/NY drill beats', price: '$49', original: '$99', beats: 60, color: 'from-red-900 via-red-700 to-orange-900', tags: ['Drill', 'UK', 'NY'] },
+              { name: 'R&B Soul Collection', desc: '35 smooth R&B/Soul beats', price: '$34', original: '$69', beats: 35, color: 'from-pink-900 via-rose-700 to-red-900', tags: ['R&B', 'Soul', 'Live Feel'] },
+              { name: 'Golden Era Boom Bap', desc: '45 authentic 90s boom bap beats', price: '$29', original: '$59', beats: 45, color: 'from-amber-900 via-yellow-700 to-orange-900', tags: ['Boom Bap', '90s', 'Dusty'] },
+              { name: 'Type Beat Bundle (100)', desc: '100 beats across 10 styles', price: '$99', original: '$299', beats: 100, color: 'from-gray-900 via-gray-700 to-gray-900', tags: ['Bundle', 'Type Beats', 'Best Value'] },
+            ].map((pack) => (
+              <article key={pack.name} className="pack-card group relative glass-gold rounded-3xl overflow-hidden cursor-pointer">
+                <div className="relative aspect-video overflow-hidden">
+                  <div className={`absolute inset-0 bg-gradient-to-br ${pack.color} transition-transform duration-700 group-hover:scale-110`} />
+                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <MagneticButton size="lg" variant="gold" className="pointer-events-auto">
+                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </MagneticButton>
+                  </div>
+                  <div className="absolute top-4 left-4 right-4 flex justify-between">
+                    <span className="px-3 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-gold">{pack.tags[0]}</span>
+                    <span className="px-3 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-white/80">{pack.beats} Beats</span>
+                  </div>
+                  <div className="absolute bottom-4 left-4 right-4 flex justify-between">
+                    <span className="text-sm text-ab-white/70">WAV + MIDI + STEMS</span>
+                    <span className="text-lg font-bold text-ab-gold">{pack.price} <span className="text-sm font-normal text-ab-white/50 line-through">{pack.original}</span></span>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-ab-gold transition-colors">{pack.name}</h3>
+                  <p className="text-ab-white/60 text-sm mb-4 line-clamp-2">{pack.desc}</p>
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {pack.tags.slice(1).map((tag) => (
+                      <span key={tag} className="px-2 py-1 text-xs bg-ab-gold/10 text-ab-gold/80 border border-ab-gold/20 rounded-full">{tag}</span>
+                    ))}
+                  </div>
+                  <MagneticButton variant="gold" size="md" className="w-full" href="https://beatstars.com/abundantbeatzz" target="_blank" rel="noopener noreferrer">
+                    Get Pack
+                  </MagneticButton>
+                </div>
+              </article>
+            ))}
+          </div>
+        </ScrollReveal>
+
         {/* Licensing */}
-        <ScrollReveal y={40} className="mt-24">
+        <ScrollReveal y={40} className="mt-24 pt-16 border-t border-ab-white/10">
           <h3 className="text-heading font-bold text-white text-center mb-10">Licensing Options</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {licensing.map((license) => (
               <article
                 key={license.name}
-                className={`license-card relative glass-gold rounded-3xl p-8 transition-all duration-500 ${
+                className={`relative glass-gold rounded-3xl p-8 transition-all duration-500 ${
                   license.featured ? 'border-2 border-ab-gold scale-105 z-10' : 'border border-ab-white/10 hover:border-ab-gold/30'
                 }`}
               >
@@ -426,7 +421,7 @@ export function Beats() {
                 <ul className="space-y-3 mb-8">
                   {license.features.map((feature, i) => (
                     <li key={i} className="flex items-start gap-3 text-ab-white/70 text-sm">
-                      <svg className="w-5 h-5 text-ab-gold flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                      <svg className="w-5 h-5 text-ab-gold flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -445,56 +440,51 @@ export function Beats() {
         </ScrollReveal>
       </div>
 
-      {/* Pack Modal */}
-      {activePack && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pack-title"
-          onClick={() => setActivePack(null)}
-        >
-          <div 
-            className="relative glass-gold rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="absolute top-4 right-4 w-10 h-10 rounded-full glass-gold flex items-center justify-center text-white hover:text-ab-gold transition-colors"
-              onClick={() => setActivePack(null)}
-              aria-label="Close pack details"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-
-            <div className="aspect-video rounded-2xl overflow-hidden mb-6">
-              <div className={`absolute inset-0 bg-gradient-to-br ${activePack.color}`} />
-            </div>
-
-            <span className="text-xs font-medium text-ab-gold tracking-widest uppercase">Beat Pack</span>
-            <h2 id="pack-title" className="text-3xl font-bold text-white mt-2">{activePack.name}</h2>
-            <p className="text-ab-white/60 mt-1">{activePack.bpm} BPM • {activePack.key} • {activePack.format}</p>
-            <p className="text-ab-white/70 mt-4 leading-relaxed">{activePack.desc}</p>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              {activePack.tags.map((tag) => (
-                <span key={tag} className="px-3 py-1 text-sm bg-ab-gold/10 text-ab-gold border border-ab-gold/20 rounded-full">{tag}</span>
-              ))}
-            </div>
-
-            <div className="mt-8 flex gap-4">
-              <MagneticButton variant="gold" size="lg" href="https://beatstars.com/abundantbeatzz" target="_blank" rel="noopener noreferrer">
-                <BeatStarsIcon className="w-5 h-5" />
-                Buy on BeatStars
-              </MagneticButton>
-              <MagneticButton variant="outline" size="lg" href="#contact" aria-label="Inquire about exclusive rights">
-                Inquire Exclusive
-              </MagneticButton>
+      {/* Sticky Player */}
+      {(showPlayer || playingId) && currentBeat && (
+        <div className="fixed bottom-0 left-0 right-0 z-50 animate-slide-up bg-ab-black/95 backdrop-blur-xl border-t border-ab-gold/30">
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
+                  <div className="w-full h-full bg-gradient-to-br from-purple-900 via-pink-700 to-red-900" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-bold text-white truncate">{currentBeat.title}</h4>
+                  <p className="text-xs text-ab-white/50 capitalize">{currentBeat.genre}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 text-sm text-ab-white/60 hidden sm:flex">
+                  <span className="font-mono text-ab-gold">{currentBeat.bpm} BPM</span>
+                  <span>•</span>
+                  <span>{currentBeat.key}</span>
+                </div>
+                <button
+                  onClick={handlePlayPause}
+                  className="w-12 h-12 rounded-full bg-ab-gold flex items-center justify-center text-ab-black hover:bg-ab-gold-light transition-colors"
+                  aria-label={playingId === currentBeat.id ? 'Pause' : 'Play'}
+                >
+                  {playingId === currentBeat.id ? (
+                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                  ) : (
+                    <svg className="w-6 h-6 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  )}
+                </button>
+                <button
+                  onClick={() => { setShowPlayer(false); setPlayingId(null); if (audioRef.current) audioRef.current.pause() }}
+                  className="p-2 text-ab-white/50 hover:text-white transition-colors"
+                  aria-label="Close player"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      <audio ref={audioRef} preload="metadata" onEnded={() => setPlayingDemo(null)} />
+      <audio ref={audioRef} preload="metadata" onEnded={() => setPlayingId(null)} />
     </section>
   )
 }
