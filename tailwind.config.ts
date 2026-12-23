@@ -74,8 +74,24 @@ const config: Config = {
         'pulse-slow': 'pulse 4s ease-in-out infinite',
         'rotate-slow': 'rotateSlow 20s linear infinite',
         'shimmer-sweep': 'shimmerSweep 1.1s ease-in-out',
+        'glitch-slice-a': 'glitchSliceA 0.42s steps(6, jump-none) 1',
+        'glitch-slice-b': 'glitchSliceB 0.42s steps(6, jump-none) 1',
       },
       keyframes: {
+        glitchSliceA: {
+          '0%, 100%': { transform: 'translate(0, 0)', opacity: '0' },
+          '15%': { transform: 'translate(-4px, 1px)', opacity: '0.8' },
+          '35%': { transform: 'translate(3px, -1px)', opacity: '0.6' },
+          '55%': { transform: 'translate(-2px, 0)', opacity: '0.7' },
+          '80%': { transform: 'translate(1px, 1px)', opacity: '0.3' },
+        },
+        glitchSliceB: {
+          '0%, 100%': { transform: 'translate(0, 0)', opacity: '0' },
+          '15%': { transform: 'translate(4px, -1px)', opacity: '0.8' },
+          '35%': { transform: 'translate(-3px, 1px)', opacity: '0.6' },
+          '55%': { transform: 'translate(2px, 0)', opacity: '0.7' },
+          '80%': { transform: 'translate(-1px, -1px)', opacity: '0.3' },
+        },
         fadeIn: {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },

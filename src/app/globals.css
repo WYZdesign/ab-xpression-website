@@ -395,3 +395,11 @@ html.lenis {
     cursor: pointer !important;
   }
 }
+
+/* Stem Vault: gentle orbital drift for floating stem-capsule pills.
+   Duration is set per-capsule via the --dur custom property (see
+   StemCapsule.tsx) so a row of capsules doesn't bob in unison. */
+@keyframes stemFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-1deg); }
+}
