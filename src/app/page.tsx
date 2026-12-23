@@ -4,10 +4,12 @@ import { MarqueeBanner } from '@/components/ui/MarqueeBanner'
 import { Hero } from '@/components/sections/Hero'
 import { About } from '@/components/sections/About'
 import { Gallery } from '@/components/sections/Gallery'
+import { ContentHub } from '@/components/sections/ContentHub'
 import { Music } from '@/components/sections/Music'
 import { Beats } from '@/components/sections/Beats'
 import { Merch } from '@/components/sections/Merch'
 import { Videos } from '@/components/sections/Videos'
+import { StreamingIntegration } from '@/components/sections/StreamingIntegration'
 import { Contact } from '@/components/sections/Contact'
 import { Footer } from '@/components/sections/Footer'
 
@@ -23,10 +25,12 @@ export default function HomePage() {
         />
         <About />
         <Gallery />
+        <ContentHub />
         <Music />
         <Beats />
         <Merch />
         <Videos />
+        <StreamingIntegration />
         <Contact />
       </main>
       <Footer />
