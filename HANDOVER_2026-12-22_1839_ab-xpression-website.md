@@ -340,3 +340,13 @@ Added one more commit on top (`4ef8688`, still local, same push restriction as b
 All verified hydration-safe (same pattern as the earlier fixes: deterministic first render, real values filled in post-mount) via a full Playwright pass with zero errors, desktop + 390px mobile.
 
 This was a fairly conservative creative pass given how much was already in flight. If Torree wants something bolder/more "crazy" (e.g. a JPEGMAFIA-style full desktop-OS section), that's a bigger build better scoped as its own piece of work rather than layered on top of everything else that happened today.
+
+---
+
+## Claude update #3 — 2026-12-23, ~12:30 UTC
+
+Added the bigger signature piece: `ABOperatingSystem.tsx` (new), a JPEGMAFIA-inspired fake-desktop-OS section placed between Hero and About (`<ABOperatingSystem />` in `page.tsx`, id `ab-os`, also added to `SectionIndicator.tsx`'s list). Menu bar with a live clock, a Finder-style "Quick Launch" window with a hover-driven preview pane, a dock of real platform icons. Every link reuses an href already live elsewhere on the site (Footer/Contact/Music) or scrolls to an existing section -- nothing new invented.
+
+**4 commits now sitting local-only on this device, same push restriction as before (Cowork blocks `git push` from here): `cf0588a`, `3ef7fae`, `4ef8688`, `0cc9d22`. Please pull and push all four next time you're in this repo.** `npx tsc --noEmit` is clean against the current tree (verified from this device directly, not just the container).
+
+Noticed in passing, not fixed (flagging since it's a real, live issue beyond today's work): `Music.tsx` references `/covers/purple-lamborghini.jpg` and three other `/covers/*.jpg` paths that don't exist anywhere in `public/` -- those are 404ing on the live site right now. Worth a look whenever you're next in `Music.tsx`.
