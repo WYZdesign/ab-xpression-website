@@ -110,6 +110,18 @@ export function MagneticButton({
     <>
       <span className="relative z-10">{children}</span>
       <span className="absolute inset-0 bg-gradient-to-r from-ab-gold/20 to-ab-teal/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
+      {/* Light sweep on hover. Scoped to .group-hover so it replays from
+          scratch on every hover-enter (CSS animations restart when the
+          triggering class is re-applied); motion-safe: keeps it off
+          entirely under prefers-reduced-motion. Skipped for the
+          low-emphasis ghost/outline variants -- a shimmer needs a solid
+          fill to read against. */}
+      {(variant === 'gold' || variant === 'teal' || variant === 'purple') && (
+        <span
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-white/30 opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-shimmer-sweep"
+          aria-hidden="true"
+        />
+      )}
     </>
   )
 

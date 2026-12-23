@@ -5,6 +5,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { useTilt } from '@/hooks/useTilt'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -101,6 +102,51 @@ const beatPacks = [
     demo: '/demos/type-beats.mp3',
   },
 ]
+
+// Pulled out of the render loop -- useTilt is a hook, so it can't be
+// called inside Array.map's callback (see the identical note in Music.tsx).
+function BeatPackCard({ pack, onOpen }: { pack: (typeof beatPacks)[number]; onOpen: () => void }) {
+  const { ref, onMouseMove, onMouseLeave } = useTilt<HTMLElement>(7)
+  return (
+    <article
+      ref={ref}
+      className="beat-pack-card group relative glass-gold rounded-3xl overflow-hidden cursor-pointer will-change-transform"
+      onClick={onOpen}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      aria-label={`View ${pack.name} beat pack`}
+    >
+      <div className="relative aspect-video overflow-hidden">
+        <div className={`absolute inset-0 bg-gradient-to-br ${pack.color} transition-transform duration-700 group-hover:scale-110`} />
+        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+          <MagneticButton size="lg" variant="gold" className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </MagneticButton>
+        </div>
+        <div className="absolute top-4 left-4 right-4 flex justify-between">
+          <span className="px-3 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-gold">{pack.tags[0]}</span>
+          <span className="px-3 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-white/80">{pack.bpm} BPM</span>
+        </div>
+        <div className="absolute bottom-4 left-4 right-4 flex justify-between">
+          <span className="text-sm text-ab-white/70">{pack.format}</span>
+          <span className="text-lg font-bold text-ab-gold">{pack.price} <span className="text-sm font-normal text-ab-white/50 line-through">{pack.originalPrice}</span></span>
+        </div>
+      </div>
+      <div className="p-6">
+        <h3 className="text-xl font-bold text-white mb-2 group-hover:text-ab-gold transition-colors">{pack.name}</h3>
+        <p className="text-ab-white/60 text-sm mb-4 line-clamp-2">{pack.desc}</p>
+        <div className="flex flex-wrap gap-2">
+          {pack.tags.slice(1).map((tag) => (
+            <span key={tag} className="px-2 py-1 text-xs bg-ab-gold/10 text-ab-gold/80 border border-ab-gold/20 rounded-full">{tag}</span>
+          ))}
+        </div>
+      </div>
+    </article>
+  )
+}
 
 const singleBeats = [
   { title: 'Midnight Drive', genre: 'Chill Trap', bpm: 140, key: 'F# Minor', price: '$25', lease: '$25', exclusive: '$250', demo: '/demos/midnight-drive.mp3' },
@@ -300,41 +346,7 @@ export function Beats() {
           <ScrollReveal stagger={0.1} y={30} id="packs-panel" role="tabpanel" aria-labelledby="packs-tab">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {beatPacks.map((pack) => (
-                <article
-                  key={pack.id}
-                  className="beat-pack-card group relative glass-gold rounded-3xl overflow-hidden cursor-pointer"
-                  onClick={() => setActivePack(pack)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && setActivePack(pack)}
-                  aria-label={`View ${pack.name} beat pack`}
-                >
-                  <div className="relative aspect-video overflow-hidden">
-                    <div className={`absolute inset-0 bg-gradient-to-br ${pack.color} transition-transform duration-700 group-hover:scale-110`} />
-                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <MagneticButton size="lg" variant="gold" className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                      </MagneticButton>
-                    </div>
-                    <div className="absolute top-4 left-4 right-4 flex justify-between">
-                      <span className="px-3 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-gold">{pack.tags[0]}</span>
-                      <span className="px-3 py-1 text-xs font-medium bg-black/70 backdrop-blur rounded-full text-ab-white/80">{pack.bpm} BPM</span>
-                    </div>
-                    <div className="absolute bottom-4 left-4 right-4 flex justify-between">
-                      <span className="text-sm text-ab-white/70">{pack.format}</span>
-                      <span className="text-lg font-bold text-ab-gold">{pack.price} <span className="text-sm font-normal text-ab-white/50 line-through">{pack.originalPrice}</span></span>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-ab-gold transition-colors">{pack.name}</h3>
-                    <p className="text-ab-white/60 text-sm mb-4 line-clamp-2">{pack.desc}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {pack.tags.slice(1).map((tag) => (
-                        <span key={tag} className="px-2 py-1 text-xs bg-ab-gold/10 text-ab-gold/80 border border-ab-gold/20 rounded-full">{tag}</span>
-                      ))}
-                    </div>
-                  </div>
-                </article>
+                <BeatPackCard key={pack.id} pack={pack} onOpen={() => setActivePack(pack)} />
               ))}
             </div>
           </ScrollReveal>

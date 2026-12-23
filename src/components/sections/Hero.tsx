@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ThreeBackground } from '@/components/ui/ThreeBackground'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { CountUp } from '@/components/ui/CountUp'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -262,19 +263,19 @@ export function Hero() {
           {/* Stats */}
           <ScrollReveal delay={1.3} stagger={0.08} className="hero-stats grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
             <div className="hero-stat text-center glass-gold p-6 rounded-2xl">
-              <div className="text-3xl md:text-4xl font-bold text-ab-gold">20+</div>
+              <div className="text-3xl md:text-4xl font-bold text-ab-gold"><CountUp value="20+" /></div>
               <div className="text-sm text-ab-white/60 mt-1 tracking-wide uppercase">Years Artist</div>
             </div>
             <div className="hero-stat text-center glass-gold p-6 rounded-2xl">
-              <div className="text-3xl md:text-4xl font-bold text-ab-teal">12+</div>
+              <div className="text-3xl md:text-4xl font-bold text-ab-teal"><CountUp value="12+" /></div>
               <div className="text-sm text-ab-white/60 mt-1 tracking-wide uppercase">Years Producer</div>
             </div>
             <div className="hero-stat text-center glass-gold p-6 rounded-2xl">
-              <div className="text-3xl md:text-4xl font-bold text-ab-purple">3</div>
+              <div className="text-3xl md:text-4xl font-bold text-ab-purple"><CountUp value="3" duration={0.8} /></div>
               <div className="text-sm text-ab-white/60 mt-1 tracking-wide uppercase">Albums Released</div>
             </div>
             <div className="hero-stat text-center glass-gold p-6 rounded-2xl">
-              <div className="text-3xl md:text-4xl font-bold text-ab-gold">500+</div>
+              <div className="text-3xl md:text-4xl font-bold text-ab-gold"><CountUp value="500+" /></div>
               <div className="text-sm text-ab-white/60 mt-1 tracking-wide uppercase">Beats Crafted</div>
             </div>
           </ScrollReveal>

@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { NoteIcon, CloudIcon, BoxIcon, type IconProps } from '@/components/ui/icons'
+import { useTilt } from '@/hooks/useTilt'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -77,6 +78,75 @@ const albums = [
     tracks: ['Intro: Xpress Yourself', 'Lyfe Lines', 'No Limits', 'Daily Bread', 'Grind Mode', 'Sunset Vibes', 'Outro: Balance'],
   },
 ]
+
+// Pulled out of the render loop because useTilt is a hook: calling it
+// inside Array.map's callback would violate the rules of hooks (the
+// number of hook calls has to stay tied to a component instance, not a
+// loop iteration).
+function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: () => void }) {
+  const { ref, onMouseMove, onMouseLeave } = useTilt<HTMLElement>(8)
+  return (
+    <article
+      ref={ref}
+      className="album-card group relative cursor-pointer will-change-transform"
+      onClick={onOpen}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      aria-label={`View ${album.title} - ${album.year} ${album.type}`}
+    >
+      {/* Cover Art */}
+      <div className="relative aspect-square overflow-hidden rounded-2xl mb-4">
+        <div
+          className={`absolute inset-0 bg-gradient-to-br ${album.color} transition-transform duration-700 group-hover:scale-110`}
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+          <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
+          <span className="text-xs font-medium text-ab-gold tracking-wider uppercase">{album.type}</span>
+        </div>
+      </div>
+
+      {/* Info */}
+      <div className="relative z-10">
+        <h3 className="text-lg font-bold text-white mb-1 group-hover:text-ab-gold transition-colors">{album.title}</h3>
+        <div className="flex items-center gap-3 text-sm text-ab-white/50">
+          <span className="font-mono text-ab-gold">{album.year}</span>
+          <span className="w-1 h-1 rounded-full bg-ab-white/30" aria-hidden="true" />
+          <span>{album.streams} streams</span>
+        </div>
+      </div>
+
+      {/* Hover Actions */}
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3 p-4 pointer-events-none">
+        <MagneticButton
+          size="sm"
+          variant="gold"
+          className="pointer-events-auto"
+          onClick={(e) => { e.stopPropagation(); window.open(album.links.spotify, '_blank') }}
+          aria-label={`Play ${album.title} on Spotify`}
+        >
+          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        </MagneticButton>
+        <MagneticButton
+          size="sm"
+          variant="outline"
+          className="pointer-events-auto"
+          onClick={(e) => { e.stopPropagation(); window.open(album.links.apple, '_blank') }}
+          aria-label={`Open ${album.title} on Apple Music`}
+        >
+          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm7.5 14.5c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+        </MagneticButton>
+      </div>
+    </article>
+  )
+}
 
 const platforms: { name: string; Icon: (props: IconProps) => ReturnType<typeof NoteIcon>; color: string; url: string }[] = [
   { name: 'Spotify', Icon: NoteIcon, color: '#1DB954', url: 'https://open.spotify.com/artist/abxpression' },
@@ -217,63 +287,7 @@ export function Music() {
           <div className="albums-scroll-wrapper relative">
             <div className="albums-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 pb-8">
               {albums.map((album) => (
-                <article 
-                  key={album.id} 
-                  className="album-card group relative cursor-pointer"
-                  onClick={() => setActiveAlbum(album)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && setActiveAlbum(album)}
-                  aria-label={`View ${album.title} - ${album.year} ${album.type}`}
-                >
-                  {/* Cover Art */}
-                  <div className="relative aspect-square overflow-hidden rounded-2xl mb-4">
-                    <div 
-                      className={`absolute inset-0 bg-gradient-to-br ${album.color} transition-transform duration-700 group-hover:scale-110`}
-                      aria-hidden="true"
-                    />
-                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M8 5v14l11-7z"/>
-                      </svg>
-                    </div>
-                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
-                      <span className="text-xs font-medium text-ab-gold tracking-wider uppercase">{album.type}</span>
-                    </div>
-                  </div>
-
-                  {/* Info */}
-                  <div className="relative z-10">
-                    <h3 className="text-lg font-bold text-white mb-1 group-hover:text-ab-gold transition-colors">{album.title}</h3>
-                    <div className="flex items-center gap-3 text-sm text-ab-white/50">
-                      <span className="font-mono text-ab-gold">{album.year}</span>
-                      <span className="w-1 h-1 rounded-full bg-ab-white/30" aria-hidden="true" />
-                      <span>{album.streams} streams</span>
-                    </div>
-                  </div>
-
-                  {/* Hover Actions */}
-                  <div className="absolute inset-0 bg-black/60 backdrop-blur-sm rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3 p-4 pointer-events-none">
-                    <MagneticButton 
-                      size="sm" 
-                      variant="gold" 
-                      className="pointer-events-auto"
-                      onClick={(e) => { e.stopPropagation(); window.open(album.links.spotify, '_blank') }}
-                      aria-label={`Play ${album.title} on Spotify`}
-                    >
-                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-                    </MagneticButton>
-                    <MagneticButton 
-                      size="sm" 
-                      variant="outline" 
-                      className="pointer-events-auto"
-                      onClick={(e) => { e.stopPropagation(); window.open(album.links.apple, '_blank') }}
-                      aria-label={`Open ${album.title} on Apple Music`}
-                    >
-                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm7.5 14.5c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
-                    </MagneticButton>
-                  </div>
-                </article>
+                <AlbumCard key={album.id} album={album} onOpen={() => setActiveAlbum(album)} />
               ))}
             </div>
             

@@ -23,26 +23,23 @@ export function Providers({ children }: { children: ReactNode }) {
       respectReducedMotion: true,
     })
 
-    function raf(time: number) {
-      lenis.raf(time)
-      requestAnimationFrame(raf)
+    // Drive Lenis from gsap.ticker ONLY. Lenis and GSAP/ScrollTrigger must
+    // share a single clock -- a separate native requestAnimationFrame loop
+    // calling lenis.raf() *in addition to* this one double-drives Lenis
+    // every frame with two different timestamp sources, which corrupts its
+    // internal velocity/delta tracking and desyncs any scrub-linked
+    // ScrollTrigger (pins especially) from the real scroll position.
+    const update = (time: number) => {
+      lenis.raf(time * 1000)
     }
 
-    requestAnimationFrame(raf)
-
     lenis.on('scroll', ScrollTrigger.update)
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000)
-    })
-
+    gsap.ticker.add(update)
     gsap.ticker.lagSmoothing(0)
 
     return () => {
       lenis.destroy()
-      gsap.ticker.remove((time) => {
-        lenis.raf(time * 1000)
-      })
+      gsap.ticker.remove(update)
     }
   }, [])
 

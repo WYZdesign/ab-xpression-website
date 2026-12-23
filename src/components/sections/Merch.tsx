@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { HoodieIcon, TeeIcon, CapIcon, BeanieIcon, PosterIcon, type IconProps } from '@/components/ui/icons'
+import { useTilt } from '@/hooks/useTilt'
 import { clsx } from 'clsx'
 
 function MerchItemIcon({ id, ...props }: IconProps & { id: string }) {
@@ -81,6 +82,59 @@ const merchItems = [
     featured: true,
   },
 ]
+
+// Pulled out of the render loop -- useTilt is a hook, so it can't be
+// called inside Array.map's callback (see the identical note in Music.tsx).
+function MerchCard({ item, onOpen }: { item: (typeof merchItems)[number]; onOpen: () => void }) {
+  const { ref, onMouseMove, onMouseLeave } = useTilt<HTMLElement>(7)
+  return (
+    <article
+      ref={ref}
+      className={`merch-card group relative glass-gold rounded-3xl overflow-hidden cursor-pointer will-change-transform ${item.featured ? 'featured border-ab-gold/30' : ''}`}
+      onClick={onOpen}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      aria-label={`View ${item.name} - ${item.price}`}
+    >
+      <div className="relative aspect-square overflow-hidden">
+        <div className={`absolute inset-0 bg-gradient-to-br ${item.color} transition-transform duration-700 group-hover:scale-110`} />
+        <div className="absolute inset-0 bg-black/20" />
+
+        {/* Placeholder for product image */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="opacity-50 group-hover:opacity-100 transition-opacity" aria-hidden="true">
+            <MerchItemIcon id={item.id} className="w-20 h-20 text-white" />
+          </div>
+        </div>
+
+        {item.featured && (
+          <div className="absolute top-4 left-4">
+            <span className="px-3 py-1 text-xs font-bold bg-ab-gold text-ab-black rounded-full">Featured</span>
+          </div>
+        )}
+
+        <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+          <div className="flex gap-1">
+            {item.sizes.slice(0, 3).map((size) => (
+              <span key={size} className="px-2 py-1 text-xs bg-black/70 backdrop-blur text-ab-white rounded">{size}</span>
+            ))}
+            {item.sizes.length > 3 && (
+              <span className="px-2 py-1 text-xs bg-black/70 backdrop-blur text-ab-white/70 rounded">+{item.sizes.length - 3}</span>
+            )}
+          </div>
+          <span className="text-2xl font-bold text-ab-gold">{item.price}</span>
+        </div>
+      </div>
+      <div className="p-6">
+        <h3 className="text-xl font-bold text-white mb-2 group-hover:text-ab-gold transition-colors">{item.name}</h3>
+        <p className="text-ab-white/60 text-sm line-clamp-2">{item.desc}</p>
+      </div>
+    </article>
+  )
+}
 
 export function Merch() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -168,49 +222,11 @@ export function Merch() {
         <ScrollReveal stagger={0.1} y={30}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {merchItems.map((item) => (
-              <article
+              <MerchCard
                 key={item.id}
-                className={`merch-card group relative glass-gold rounded-3xl overflow-hidden cursor-pointer ${item.featured ? 'featured border-ab-gold/30' : ''}`}
-                onClick={() => { setActiveItem(item); setCurrentImage(0); }}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && (setActiveItem(item), setCurrentImage(0))}
-                aria-label={`View ${item.name} - ${item.price}`}
-              >
-                <div className="relative aspect-square overflow-hidden">
-                  <div className={`absolute inset-0 bg-gradient-to-br ${item.color} transition-transform duration-700 group-hover:scale-110`} />
-                  <div className="absolute inset-0 bg-black/20" />
-                  
-                  {/* Placeholder for product image */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="opacity-50 group-hover:opacity-100 transition-opacity" aria-hidden="true">
-                      <MerchItemIcon id={item.id} className="w-20 h-20 text-white" />
-                    </div>
-                  </div>
-
-                  {item.featured && (
-                    <div className="absolute top-4 left-4">
-                      <span className="px-3 py-1 text-xs font-bold bg-ab-gold text-ab-black rounded-full">Featured</span>
-                    </div>
-                  )}
-
-                  <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
-                    <div className="flex gap-1">
-                      {item.sizes.slice(0, 3).map((size) => (
-                        <span key={size} className="px-2 py-1 text-xs bg-black/70 backdrop-blur text-ab-white rounded">{size}</span>
-                      ))}
-                      {item.sizes.length > 3 && (
-                        <span className="px-2 py-1 text-xs bg-black/70 backdrop-blur text-ab-white/70 rounded">+{item.sizes.length - 3}</span>
-                      )}
-                    </div>
-                    <span className="text-2xl font-bold text-ab-gold">{item.price}</span>
-                  </div>
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-ab-gold transition-colors">{item.name}</h3>
-                  <p className="text-ab-white/60 text-sm line-clamp-2">{item.desc}</p>
-                </div>
-              </article>
+                item={item}
+                onOpen={() => { setActiveItem(item); setCurrentImage(0) }}
+              />
             ))}
           </div>
         </ScrollReveal>

@@ -73,6 +73,7 @@ const config: Config = {
         'float': 'float 6s ease-in-out infinite',
         'pulse-slow': 'pulse 4s ease-in-out infinite',
         'rotate-slow': 'rotateSlow 20s linear infinite',
+        'shimmer-sweep': 'shimmerSweep 1.1s ease-in-out',
       },
       keyframes: {
         fadeIn: {
@@ -110,6 +111,10 @@ const config: Config = {
         rotateSlow: {
           '0%': { transform: 'rotate(0deg)' },
           '100%': { transform: 'rotate(360deg)' },
+        },
+        shimmerSweep: {
+          '0%': { transform: 'translateX(-150%) skewX(-20deg)' },
+          '100%': { transform: 'translateX(250%) skewX(-20deg)' },
         },
       },
       backgroundImage: {

@@ -1,5 +1,6 @@
 import { Navigation } from '@/components/ui/Navigation'
 import { CustomCursor } from '@/components/ui/CustomCursor'
+import { MarqueeBanner } from '@/components/ui/MarqueeBanner'
 import { Hero } from '@/components/sections/Hero'
 import { About } from '@/components/sections/About'
 import { Music } from '@/components/sections/Music'
@@ -16,6 +17,9 @@ export default function HomePage() {
       <Navigation />
       <main id="main-content" className="min-h-screen">
         <Hero />
+        <MarqueeBanner
+          items={['XpressLyfe Brand', 'Melodic Rap', 'Producer', 'Engineer', 'Abundance & Balance', 'Los Angeles / DMV']}
+        />
         <About />
         <Music />
         <Beats />
