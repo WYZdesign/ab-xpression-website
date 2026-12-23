@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react'
 // in an effect once IntersectionObserver can actually watch the page.
 const sections: { id: string; label: string }[] = [
   { id: 'hero', label: 'Intro' },
+  { id: 'ab-os', label: 'AB OS' },
   { id: 'about', label: 'Journey' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'music', label: 'Music' },
