@@ -101,8 +101,22 @@ export function Immersive3DWorld({
   const [isLoaded, setIsLoaded] = useState(false)
   const [hoveredHotspot, setHoveredHotspot] = useState<Hotspot | null>(null)
   const [foundEasterEggs, setFoundEasterEggs] = useState<Set<string>>(new Set())
-  const prefersReducedMotion = typeof window !== 'undefined' && 
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Starts false on both server and client so the first client render matches
+  // the server-rendered HTML exactly; the real value is applied a tick later,
+  // after hydration, via the effect below. Reading window.matchMedia directly
+  // in the render body (the previous approach) made this component's output
+  // depend on the browser's a11y settings during the very render React uses
+  // to validate hydration, which is what was crashing the whole section in
+  // production (React error #418) for anyone with reduced-motion enabled.
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+
+  useEffect(() => {
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setPrefersReducedMotion(mql.matches)
+    const onChange = () => setPrefersReducedMotion(mql.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
 
   useEffect(() => {
     if (prefersReducedMotion) return
@@ -335,7 +349,7 @@ export function Immersive3DWorld({
       const intersects = raycaster.intersectObjects(hotspotMeshes, true)
 
       if (intersects.length > 0) {
-        const group = intersects[0].object
+        let group = intersects[0].object
         while (group.parent && !group.userData.hotspot) {
           group = group.parent
         }
@@ -418,7 +432,10 @@ export function Immersive3DWorld({
         if (hotspot.pulse) {
           const scale = 1 + Math.sin(elapsed * 3) * 0.15
           ring.scale.setScalar(scale)
-          ring.material.opacity = 0.3 + Math.sin(elapsed * 3) * 0.15
+          // ring is always built with a single MeshBasicMaterial (see hotspot
+          // creation above), never an array, so this cast is safe -- it's
+          // only needed because Mesh#material's type is Material | Material[].
+          ;(ring.material as THREE.MeshBasicMaterial).opacity = 0.3 + Math.sin(elapsed * 3) * 0.15
         }
         
         // Point light pulse

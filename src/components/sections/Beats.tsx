@@ -19,38 +19,58 @@ const genres = [
 const keys = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 const modes = ['Major', 'Minor']
 
+// Deterministic PRNG (mulberry32) seeded per-beat, not Math.random(). This
+// module-level catalog runs once during SSR and again during the client's
+// initial render for hydration -- Math.random() gave each pass a different
+// sequence, so titles/genres/bpm/etc. disagreed between server and client
+// markup. That's a hydration mismatch (React regenerates the whole
+// mismatched subtree on the client), and it was the actual cause of the
+// catalog area going blank/dead in production. A seeded PRNG produces the
+// exact same "random-looking" values every time, on server and client alike.
+function mulberry32(seed: number) {
+  let a = seed
+  return function () {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 function generateBeats(count: number) {
   const beats = []
   const adjectives = ['Midnight', 'Golden', 'Dark', 'Neon', 'Frozen', 'Electric', 'Velvet', 'Crystal', 'Shadow', 'Solar', 'Lunar', 'Cosmic', 'Urban', 'Savage', 'Divine', 'Raw', 'Pure', 'Heavy', 'Light', 'Deep']
   const nouns = ['Drive', 'Hour', 'Story', 'Sergeant', 'Nights', 'Flow', 'Dream', 'Vision', 'Mission', 'Session', 'Vibe', 'Zone', 'State', 'Mode', 'Phase', 'Wave', 'Pulse', 'Beat', 'Groove', 'Rhythm']
-  
+
   for (let i = 0; i < count; i++) {
-    const genre = genres[Math.floor(Math.random() * genres.length)]
+    const rand = mulberry32(i + 1)
+    const genre = genres[Math.floor(rand() * genres.length)]
     const bpm = genre === 'Trap' || genre === 'Melodic Trap' || genre === 'Drill' || genre === 'Dark Trap' || genre === 'Phonk' 
-      ? 130 + Math.floor(Math.random() * 30)
+      ? 130 + Math.floor(rand() * 30)
       : genre === 'Boom Bap' || genre === 'Lo-Fi' || genre === 'Chill Trap'
-        ? 75 + Math.floor(Math.random() * 25)
+        ? 75 + Math.floor(rand() * 25)
         : genre === 'West Coast' || genre === 'G-Funk'
-          ? 90 + Math.floor(Math.random() * 15)
-          : 100 + Math.floor(Math.random() * 40)
+          ? 90 + Math.floor(rand() * 15)
+          : 100 + Math.floor(rand() * 40)
     
-    const key = keys[Math.floor(Math.random() * keys.length)]
-    const mode = modes[Math.floor(Math.random() * modes.length)]
-    const leasePrice = 20 + Math.floor(Math.random() * 40)
-    const exclusivePrice = 150 + Math.floor(Math.random() * 350)
+    const key = keys[Math.floor(rand() * keys.length)]
+    const mode = modes[Math.floor(rand() * modes.length)]
+    const leasePrice = 20 + Math.floor(rand() * 40)
+    const exclusivePrice = 150 + Math.floor(rand() * 350)
     
     beats.push({
       id: `beat-${i + 1}`,
-      title: `${adjectives[Math.floor(Math.random() * adjectives.length)]} ${nouns[Math.floor(Math.random() * nouns.length)]}`,
+      title: `${adjectives[Math.floor(rand() * adjectives.length)]} ${nouns[Math.floor(rand() * nouns.length)]}`,
       genre,
       bpm,
       key: `${key} ${mode}`,
       leasePrice: `$${leasePrice}`,
       exclusivePrice: `$${exclusivePrice}`,
       demo: `/demos/beat-${(i % 20) + 1}.mp3`,
-      tags: [genre, ...(Math.random() > 0.5 ? ['Exclusive Available'] : [])],
-      featured: Math.random() < 0.05,
-      plays: Math.floor(Math.random() * 50000),
+      tags: [genre, ...(rand() > 0.5 ? ['Exclusive Available'] : [])],
+      featured: rand() < 0.05,
+      plays: Math.floor(rand() * 50000),
     })
   }
   return beats

@@ -50,57 +50,33 @@ export function About() {
     if (!section) return
 
     const ctx = gsap.context(() => {
-      // The 3000px pin below holds the whole timeline in place while the
-      // page scrolls through it -- on a short mobile viewport that reads
-      // as "the page is stuck," since it's 3.5+ screen-heights of scroll
-      // that visibly does almost nothing (exactly the "weird scrolling"
-      // feeling to avoid). Pin it on desktop only; on mobile the timeline
-      // just flows normally and each item still reveals itself via its
-      // own per-item ScrollTrigger below, pin or no pin.
-      ScrollTrigger.matchMedia({
-        '(min-width: 768px)': () => {
-          ScrollTrigger.create({
-            trigger: section,
-            start: 'top top',
-            end: '+=3000',
-            pin: '.timeline-pin',
-            pinSpacing: true,
+      // Previously this pinned '.timeline-pin' for a fixed +=3000px of
+      // scroll with pinSpacing:true. That's a known GSAP anti-pattern when
+      // the pinned content also has its own independent per-item
+      // ScrollTriggers (the .timeline-item reveals below): once pinned,
+      // those nested triggers stop tracking real viewport position, so
+      // items past the first screen never cross their start/end lines and
+      // never reveal -- while pinSpacing still reserves the full 3000px in
+      // the document, leaving a multi-screen dead zone of static,
+      // non-advancing content. That's exactly the "weird scrolling" /
+      // "page is stuck" failure mode this file's own comment warned about
+      // for mobile, except it was happening on desktop. Same fix as the
+      // mobile branch already below: no pin, just scrub the progress line
+      // against the timeline's natural (unpinned) scroll distance, on
+      // every viewport.
+      gsap.fromTo('.timeline-progress',
+        { scaleY: 0, transformOrigin: 'top center' },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.timeline-pin',
+            start: 'top 70%',
+            end: 'bottom 70%',
             scrub: 1,
-          })
-
-          gsap.fromTo('.timeline-progress',
-            { scaleY: 0, transformOrigin: 'top center' },
-            {
-              scaleY: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: section,
-                start: 'top top',
-                end: '+=3000',
-                scrub: 1,
-              },
-            }
-          )
-        },
-        '(max-width: 767px)': () => {
-          // No pin on mobile -- just fill the progress line as the
-          // (normally-flowing) timeline scrolls past, same visual result
-          // without the forced extra scroll distance.
-          gsap.fromTo('.timeline-progress',
-            { scaleY: 0, transformOrigin: 'top center' },
-            {
-              scaleY: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '.timeline-pin',
-                start: 'top 70%',
-                end: 'bottom 70%',
-                scrub: 1,
-              },
-            }
-          )
-        },
-      })
+          },
+        }
+      )
 
       // Animate timeline items
       gsap.utils.toArray('.timeline-item').forEach((item: any, i) => {
