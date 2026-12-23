@@ -65,7 +65,35 @@ export function SectionIndicator() {
 
     elements.forEach((el) => observer.observe(el))
     setReady(true)
-    return () => observer.disconnect()
+
+    // Edge case the observer above can't cover: once scrolled past the last
+    // tracked section's shrunk rootMargin band (at the very bottom of the
+    // page -- or after a near-instant jump there via the End key, a footer
+    // anchor link, or a fast scroll fling), nothing is "intersecting"
+    // anymore, so no callback ever fires and the indicator is left showing
+    // whatever it last had (which, on a direct jump from page load, is
+    // still the initial default -- "Intro"). A cheap scroll listener that
+    // only checks the true top/bottom of the document corrects that without
+    // touching the interior-scroll behavior above, which already works.
+    let ticking = false
+    const handleBoundary = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+        const atTop = window.scrollY <= 2
+        if (atBottom) setActiveIndex(sections.length - 1)
+        else if (atTop) setActiveIndex(0)
+        ticking = false
+      })
+    }
+    window.addEventListener('scroll', handleBoundary, { passive: true })
+    handleBoundary()
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', handleBoundary)
+    }
   }, [])
 
   const current = sections[activeIndex]
