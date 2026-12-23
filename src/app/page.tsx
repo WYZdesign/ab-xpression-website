@@ -3,6 +3,7 @@ import { CustomCursor } from '@/components/ui/CustomCursor'
 import { MarqueeBanner } from '@/components/ui/MarqueeBanner'
 import { Hero } from '@/components/sections/Hero'
 import { About } from '@/components/sections/About'
+import { Gallery } from '@/components/sections/Gallery'
 import { Music } from '@/components/sections/Music'
 import { Beats } from '@/components/sections/Beats'
 import { Merch } from '@/components/sections/Merch'
@@ -21,6 +22,7 @@ export default function HomePage() {
           items={['XpressLyfe Brand', 'Melodic Rap', 'Producer', 'Engineer', 'Abundance & Balance', 'Los Angeles / DMV']}
         />
         <About />
+        <Gallery />
         <Music />
         <Beats />
         <Merch />
