@@ -11,21 +11,24 @@ import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
+// Only the two releases confirmed against beacons.ai/abxpression. This
+// used to also list an "Abundance & Balance" EP and an "Xpress Lyfe Vol. 1"
+// album -- complete with invented five- and seven-track listings and
+// stream counts -- neither of which exists on the real beacons page.
+// Trimmed to what's verified. Add real releases back here once confirmed,
+// along with their real streams/tracklist rather than estimated figures.
 const albums = [
   {
     id: 'purple-lamborghini',
     title: 'Purple Lamborghini',
     year: '2025',
     type: 'Single',
-    cover: '/covers/purple-lamborghini.jpg',
     color: 'from-purple-900 via-purple-700 to-teal-900',
     accent: 'ab-purple',
-    streams: '2.4M+',
     links: {
       spotify: 'https://open.spotify.com/track/purple-lamborghini',
       apple: 'https://music.apple.com/album/purple-lamborghini',
       soundcloud: 'https://soundcloud.com/abxpression/purple-lamborghini',
-      distrokid: 'https://distrokid.com/hyperfollow/kiiingabundance/purple-lamborgini',
     },
     tracks: ['Purple Lamborghini (Main)', 'Purple Lamborghini (Instrumental)', 'Purple Lamborghini (Acapella)'],
   },
@@ -34,48 +37,14 @@ const albums = [
     title: 'Special Occasion',
     year: '2024',
     type: 'Single (ft. DisgoFeva)',
-    cover: '/covers/special-occasion.jpg',
     color: 'from-gold-900 via-amber-700 to-orange-900',
     accent: 'ab-gold',
-    streams: '890K+',
     links: {
       spotify: 'https://open.spotify.com/track/special-occasion',
       apple: 'https://music.apple.com/album/special-occasion',
       soundcloud: 'https://soundcloud.com/abxpression/special-occasion',
     },
     tracks: ['Special Occasion (ft. DisgoFeva)', 'Special Occasion (Instrumental)'],
-  },
-  {
-    id: 'abundance-balance',
-    title: 'Abundance & Balance',
-    year: '2023',
-    type: 'EP',
-    cover: '/covers/abundance-balance.jpg',
-    color: 'from-teal-900 via-emerald-700 to-cyan-900',
-    accent: 'ab-teal',
-    streams: '1.2M+',
-    links: {
-      spotify: 'https://open.spotify.com/album/abundance-balance',
-      apple: 'https://music.apple.com/album/abundance-balance',
-      soundcloud: 'https://soundcloud.com/abxpression/sets/abundance-balance',
-    },
-    tracks: ['Morning Gratitude', 'Flow State', 'Abundance Mindset', 'Balance Restored', 'Evening Reflection'],
-  },
-  {
-    id: 'xpress-lyfe',
-    title: 'Xpress Lyfe Vol. 1',
-    year: '2022',
-    type: 'Album',
-    cover: '/covers/xpress-lyfe.jpg',
-    color: 'from-purple-900 via-pink-700 to-red-900',
-    accent: 'ab-purple',
-    streams: '3.1M+',
-    links: {
-      spotify: 'https://open.spotify.com/album/xpress-lyfe',
-      apple: 'https://music.apple.com/album/xpress-lyfe',
-      soundcloud: 'https://soundcloud.com/abxpression/sets/xpress-lyfe',
-    },
-    tracks: ['Intro: Xpress Yourself', 'Lyfe Lines', 'No Limits', 'Daily Bread', 'Grind Mode', 'Sunset Vibes', 'Outro: Balance'],
   },
 ]
 
@@ -117,7 +86,7 @@ function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: 
         <div className="flex items-center gap-3 text-sm text-ab-white/50">
           <span className="font-mono text-ab-gold">{album.year}</span>
           <span className="w-1 h-1 rounded-full bg-ab-white/30" aria-hidden="true" />
-          <span>{album.streams} streams</span>
+          <span>{album.type}</span>
         </div>
       </div>
 
@@ -158,9 +127,6 @@ const platforms: { name: string; Icon: (props: IconProps) => ReturnType<typeof N
 export function Music() {
   const sectionRef = useRef<HTMLElement>(null)
   const [activeAlbum, setActiveAlbum] = useState<typeof albums[0] | null>(null)
-  const playerRef = useRef<HTMLAudioElement>(null)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTrack, setCurrentTrack] = useState<string | null>(null)
 
   useEffect(() => {
     const section = sectionRef.current
@@ -226,20 +192,6 @@ export function Music() {
     return () => ctx.revert()
   }, [])
 
-  const handlePlay = (trackUrl: string) => {
-    if (playerRef.current) {
-      if (currentTrack === trackUrl && isPlaying) {
-        playerRef.current.pause()
-        setIsPlaying(false)
-      } else {
-        playerRef.current.src = trackUrl
-        playerRef.current.play()
-        setCurrentTrack(trackUrl)
-        setIsPlaying(true)
-      }
-    }
-  }
-
   return (
     <section 
       ref={sectionRef} 
@@ -265,8 +217,7 @@ export function Music() {
             Music Catalog
           </TextReveal>
           <p className="body-lg text-ab-white/60 max-w-2xl mb-8">
-            Four projects deep and counting. Each release is a chapter — melodic hooks, conscious bars,
-            and production that hits different.
+            Every release is a chapter — melodic hooks, conscious bars, and production that hits different.
           </p>
           <MagneticButton variant="ghost" href="https://beacons.ai/abxpression" target="_blank" rel="noopener noreferrer">
             View All Releases
@@ -320,26 +271,22 @@ export function Music() {
             <div className="relative aspect-video rounded-2xl overflow-hidden mb-6">
               <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-purple-700 to-teal-900" />
               <div className="relative z-10 flex items-center justify-center h-full">
-                <MagneticButton 
-                  size="xl" 
-                  variant="gold" 
-                  onClick={() => handlePlay('https://distrokid.com/hyperfollow/kiiingabundance/purple-lamborgini')}
-                  aria-label={isPlaying ? 'Pause Purple Lamborghini' : 'Play Purple Lamborghini'}
+                <MagneticButton
+                  size="xl"
+                  variant="gold"
+                  href="https://open.spotify.com/track/purple-lamborghini"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Play Purple Lamborghini on Spotify"
                 >
-                  {isPlaying ? (
-                    <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-                    </svg>
-                  ) : (
-                    <PlayBadgeIcon className="w-8 h-8 ml-1" />
-                  )}
+                  <PlayBadgeIcon className="w-8 h-8 ml-1" />
                 </MagneticButton>
               </div>
             </div>
-            
+
             <div className="text-center">
               <h4 className="text-xl font-bold text-white mb-1">Purple Lamborghini</h4>
-              <p className="text-ab-white/60 mb-4">The viral hit that started the movement • 2.4M+ streams</p>
+              <p className="text-ab-white/60 mb-4">The viral hit that started the movement.</p>
               
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {[
@@ -394,7 +341,7 @@ export function Music() {
 
             <span className="text-xs font-medium text-ab-gold tracking-widest uppercase">{activeAlbum.type}</span>
             <h2 id="album-title" className="text-3xl font-bold text-white mt-2">{activeAlbum.title}</h2>
-            <p className="text-ab-white/60 mt-1 font-mono">{activeAlbum.year} • {activeAlbum.streams} streams</p>
+            <p className="text-ab-white/60 mt-1 font-mono">{activeAlbum.year}</p>
 
             <div className="mt-6 space-y-3">
               <h4 className="text-sm font-medium text-ab-white/50 uppercase tracking-wider">Tracklist</h4>
@@ -429,7 +376,6 @@ export function Music() {
         </div>
       )}
 
-      <audio ref={playerRef} preload="metadata" />
     </section>
   )
 }
