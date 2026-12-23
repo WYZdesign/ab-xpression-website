@@ -150,7 +150,7 @@ const platforms: { name: string; Icon: (props: IconProps) => ReturnType<typeof N
   { name: 'Spotify', Icon: SpotifyIcon, color: '#1DB954', url: 'https://open.spotify.com/artist/abxpression' },
   { name: 'Apple Music', Icon: AppleMusicIcon, color: '#FA233B', url: 'https://music.apple.com/artist/abxpression' },
   { name: 'SoundCloud', Icon: CloudIcon, color: '#FF5500', url: 'https://soundcloud.com/abxpression' },
-  { name: 'YouTube', Icon: YouTubeIcon, color: '#FF0000', url: 'https://youtube.com/@abxpression' },
+  { name: 'YouTube', Icon: YouTubeIcon, color: '#FF0000', url: 'https://youtube.com/@abxpressland' },
   { name: 'BeatStars', Icon: BeatStarsIcon, color: '#D4A843', url: 'https://beatstars.com/abundantbeatzz' },
   { name: 'DistroKid', Icon: BoxIcon, color: '#00BFA6', url: 'https://distrokid.com/hyperfollow/kiiingabundance' },
 ]

@@ -271,6 +271,19 @@ export function MenuIcon(props: IconProps) {
   )
 }
 
+// Original "linked loops" glyph for Threads -- not the real @-threads
+// mark, just two interlocking open loops suggesting a conversation
+// thread, in the same stroke style as the rest of this icon set.
+export function ThreadsIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M9 7.5c-2.5 0-4 1.8-4 4.5s1.5 4.5 4 4.5c2 0 3.2-1 3.6-2.8" />
+      <path d="M15 16.5c2.5 0 4-1.8 4-4.5s-1.5-4.5-4-4.5c-2 0-3.2 1-3.6 2.8" />
+      <path d="M9.5 10.2h5" />
+    </svg>
+  )
+}
+
 export function PlayBadgeIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

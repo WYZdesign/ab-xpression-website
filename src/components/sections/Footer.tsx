@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MagneticButton } from '@/components/ui/MagneticButton'
-import { CameraIcon, YouTubeIcon, TikTokIcon, XMarkIcon, NoteIcon, BeatStarsIcon } from '@/components/ui/icons'
+import { CameraIcon, YouTubeIcon, TikTokIcon, ThreadsIcon, NoteIcon, BeatStarsIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -33,9 +33,9 @@ const footerLinks = {
   ],
   connect: [
     { label: 'Instagram', href: 'https://instagram.com/abxpression' },
-    { label: 'YouTube', href: 'https://youtube.com/@abxpression' },
+    { label: 'YouTube', href: 'https://youtube.com/@abxpressland' },
     { label: 'TikTok', href: 'https://tiktok.com/@ab_theartist' },
-    { label: 'Twitter/X', href: 'https://twitter.com/abxpression' },
+    { label: 'Threads', href: 'https://www.threads.com/@abxpression' },
     { label: 'Beacons', href: 'https://beacons.ai/abxpression' },
   ],
 }
@@ -125,14 +125,14 @@ export function Footer() {
               <a href="https://instagram.com/abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="Instagram">
                 <CameraIcon className="w-5 h-5" />
               </a>
-              <a href="https://youtube.com/@abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="YouTube">
+              <a href="https://youtube.com/@abxpressland" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="YouTube">
                 <YouTubeIcon className="w-5 h-5" />
               </a>
               <a href="https://tiktok.com/@ab_theartist" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="TikTok">
                 <TikTokIcon className="w-5 h-5" />
               </a>
-              <a href="https://twitter.com/abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="Twitter/X">
-                <XMarkIcon className="w-5 h-5" />
+              <a href="https://www.threads.com/@abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="Threads">
+                <ThreadsIcon className="w-5 h-5" />
               </a>
             </div>
           </div>

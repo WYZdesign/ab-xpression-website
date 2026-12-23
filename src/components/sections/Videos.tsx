@@ -10,88 +10,65 @@ import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
+// Only the first two entries have a verified real YouTube video ID
+// (confirmed via the artist's own beacons.ai/abxpression link-in-bio page)
+// -- those get a real embedded player. The rest are placeholder slots
+// until more real video IDs come in; they link out to the real channel
+// instead of a fabricated per-video URL. No view/like counts are shown
+// anywhere in this file -- those were invented placeholder numbers and
+// there's no way to verify real ones from here.
 const videos = [
-  {
-    id: 'purple-lamborghini',
-    title: 'Purple Lamborghini (Official Video)',
-    desc: 'The viral hit that started the movement. Shot in LA.',
-    thumbnail: '/videos/purple-lamborghini-thumb.jpg',
-    duration: '3:24',
-    views: '2.4M',
-    platform: 'YouTube',
-    url: 'https://youtube.com/watch?v=purple-lamborghini',
-    color: 'from-purple-900 via-pink-700 to-red-900',
-    featured: true,
-  },
   {
     id: 'special-occasion',
     title: 'Special Occasion ft. DisgoFeva',
-    desc: 'Collab with DisgoFeva. Smooth vibes, melodic flow.',
-    thumbnail: '/videos/special-occasion-thumb.jpg',
-    duration: '2:58',
-    views: '890K',
+    desc: 'Song drop w/ DisgoFeva. Smooth vibes, melodic flow.',
+    videoId: 'Mo6AilFKsqU',
+    duration: '',
     platform: 'YouTube',
-    url: 'https://youtube.com/watch?v=special-occasion',
+    url: 'https://youtube.com/watch?v=Mo6AilFKsqU',
     color: 'from-gold-900 via-amber-700 to-orange-900',
+    featured: true,
+  },
+  {
+    id: 'xpresslyfe-short',
+    title: 'XpressLyfe',
+    desc: 'New content from the XpressLyfe channel.',
+    videoId: 'FbUhuSptNn0',
+    duration: '',
+    platform: 'YouTube',
+    url: 'https://youtube.com/watch?v=FbUhuSptNn0',
+    color: 'from-teal-900 via-emerald-700 to-cyan-900',
     featured: false,
   },
   {
     id: 'abundance-mindset',
     title: 'Abundance Mindset (Visualizer)',
     desc: 'From the Abundance & Balance EP. Morning motivation.',
-    thumbnail: '/videos/abundance-mindset-thumb.jpg',
-    duration: '3:12',
-    views: '445K',
+    videoId: undefined,
+    duration: '',
     platform: 'YouTube',
-    url: 'https://youtube.com/watch?v=abundance-mindset',
-    color: 'from-teal-900 via-emerald-700 to-cyan-900',
-    featured: false,
-  },
-  {
-    id: 'lyfe-lines',
-    title: 'Lyfe Lines (Live Session)',
-    desc: 'Acoustic live performance from the Xpress Lyfe album.',
-    thumbnail: '/videos/lyfe-lines-thumb.jpg',
-    duration: '4:05',
-    views: '312K',
-    platform: 'YouTube',
-    url: 'https://youtube.com/watch?v=lyfe-lines',
+    url: 'https://youtube.com/@abxpressland',
     color: 'from-purple-900 via-purple-700 to-pink-900',
     featured: false,
   },
   {
     id: 'beat-making',
-    title: 'Making "Golden Hour" Beat',
+    title: 'Behind the Beat',
     desc: 'Behind the scenes: crafting a melodic trap beat from scratch.',
-    thumbnail: '/videos/beat-making-thumb.jpg',
-    duration: '12:30',
-    views: '187K',
+    videoId: undefined,
+    duration: '',
     platform: 'YouTube',
-    url: 'https://youtube.com/watch?v=beat-making',
+    url: 'https://youtube.com/@abxpressland',
     color: 'from-gray-900 via-gray-700 to-black',
-    featured: false,
-  },
-  {
-    id: 'motivation-speech',
-    title: 'Abundance & Balance Motivation',
-    desc: 'Speaking on mindset, mental health, and the artist journey.',
-    thumbnail: '/videos/motivation-thumb.jpg',
-    duration: '8:45',
-    views: '256K',
-    platform: 'YouTube',
-    url: 'https://youtube.com/watch?v=motivation-speech',
-    color: 'from-amber-900 via-yellow-700 to-orange-900',
     featured: false,
   },
 ]
 
 const reels = [
-  { id: 1, thumbnail: '/reels/reel-1.jpg', views: '45K', likes: '3.2K', url: 'https://instagram.com/reel/1' },
-  { id: 2, thumbnail: '/reels/reel-2.jpg', views: '78K', likes: '5.1K', url: 'https://instagram.com/reel/2' },
-  { id: 3, thumbnail: '/reels/reel-3.jpg', views: '34K', likes: '2.8K', url: 'https://instagram.com/reel/3' },
-  { id: 4, thumbnail: '/reels/reel-4.jpg', views: '92K', likes: '6.7K', url: 'https://instagram.com/reel/4' },
-  { id: 5, thumbnail: '/reels/reel-5.jpg', views: '56K', likes: '4.3K', url: 'https://instagram.com/reel/5' },
-  { id: 6, thumbnail: '/reels/reel-6.jpg', views: '67K', likes: '4.9K', url: 'https://instagram.com/reel/6' },
+  { id: 1, color: 'from-purple-900 via-pink-700 to-red-900', url: 'https://instagram.com/abxpression' },
+  { id: 2, color: 'from-teal-900 via-emerald-700 to-cyan-900', url: 'https://instagram.com/abxpression' },
+  { id: 3, color: 'from-amber-900 via-yellow-700 to-orange-900', url: 'https://instagram.com/abxpression' },
+  { id: 4, color: 'from-purple-900 via-purple-700 to-pink-900', url: 'https://instagram.com/abxpression' },
 ]
 
 export function Videos() {
@@ -193,7 +170,7 @@ export function Videos() {
             Music videos, behind-the-scenes, live sessions, and daily motivation.
             New content dropping constantly on the XpressLyfe channel.
           </p>
-          <MagneticButton variant="ghost" href="https://youtube.com/@abxpression" target="_blank" rel="noopener noreferrer">
+          <MagneticButton variant="ghost" href="https://youtube.com/@abxpressland" target="_blank" rel="noopener noreferrer">
             <YouTubeIcon className="w-4 h-4" />
             YouTube Channel
           </MagneticButton>
@@ -250,17 +227,20 @@ export function Videos() {
                   aria-label={`Watch ${video.title}`}
                 >
                   <div className="relative aspect-video overflow-hidden">
-                    <div className={`absolute inset-0 bg-gradient-to-br ${video.color} transition-transform duration-700 group-hover:scale-110`} />
+                    {video.videoId ? (
+                      <div
+                        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        style={{ backgroundImage: `url(https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg)` }}
+                      />
+                    ) : (
+                      <div className={`absolute inset-0 bg-gradient-to-br ${video.color} transition-transform duration-700 group-hover:scale-110`} />
+                    )}
                     <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                       <PlayBadgeIcon className="w-12 h-12 text-white" />
                     </div>
-                    
+
                     <div className="absolute top-3 left-3">
                       <span className="px-2 py-1 text-xs font-medium bg-black/80 backdrop-blur text-ab-gold rounded">{video.platform}</span>
-                    </div>
-                    
-                    <div className="absolute bottom-3 right-3">
-                      <span className="px-2 py-1 text-xs font-mono bg-black/80 backdrop-blur text-white rounded">{video.duration}</span>
                     </div>
 
                     {video.featured && (
@@ -272,12 +252,6 @@ export function Videos() {
                   <div className="p-5">
                     <h3 className="font-bold text-white mb-1 group-hover:text-ab-gold transition-colors line-clamp-1">{video.title}</h3>
                     <p className="text-ab-white/60 text-sm mb-3 line-clamp-2">{video.desc}</p>
-                    <div className="flex items-center gap-4 text-sm text-ab-white/50">
-                      <span className="flex items-center gap-1">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-                        {video.views}
-                      </span>
-                    </div>
                   </div>
                 </article>
               ))}
@@ -298,23 +272,13 @@ export function Videos() {
                   className="reel-card group relative glass-gold/50 rounded-2xl overflow-hidden aspect-square transition-all duration-500 hover:scale-105 hover:border-ab-gold/30 border border-transparent"
                   aria-label={`Watch Reel ${reel.id}`}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-pink-700 to-red-900 group-hover:scale-110 transition-transform duration-700" />
+                  <div className={`absolute inset-0 bg-gradient-to-br ${reel.color} group-hover:scale-110 transition-transform duration-700`} />
                   <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                     <PlayBadgeIcon className="w-10 h-10 text-white" />
                   </div>
-                  
-                  <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
+
+                  <div className="absolute bottom-3 left-3 right-3">
                     <span className="px-2 py-1 text-xs font-medium bg-black/70 backdrop-blur text-ab-gold rounded">Reel</span>
-                    <div className="flex items-center gap-2 text-xs text-ab-white/70">
-                      <span className="flex items-center gap-1">
-                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-                        {reel.views}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                        {reel.likes}
-                      </span>
-                    </div>
                   </div>
                 </a>
               ))}
@@ -325,7 +289,7 @@ export function Videos() {
         {/* CTA */}
         <ScrollReveal delay={0.5} y={30} className="mt-20 text-center">
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <MagneticButton variant="gold" size="lg" href="https://youtube.com/@abxpression" target="_blank" rel="noopener noreferrer">
+            <MagneticButton variant="gold" size="lg" href="https://youtube.com/@abxpressland" target="_blank" rel="noopener noreferrer">
               <YouTubeIcon className="w-5 h-5" />
               Subscribe on YouTube
             </MagneticButton>
@@ -359,34 +323,38 @@ export function Videos() {
             </button>
 
             <div className="aspect-video relative">
-              <div className={`absolute inset-0 bg-gradient-to-br ${activeVideo.color}`} />
-              <div className="relative z-10 flex items-center justify-center h-full">
-                <a
-                  href={activeVideo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-20 h-20 rounded-full bg-ab-gold/20 border-2 border-ab-gold flex items-center justify-center hover:bg-ab-gold/40 transition-all duration-300"
-                  aria-label={`Watch ${activeVideo.title} on YouTube`}
-                >
-                  <PlayBadgeIcon className="w-8 h-8 text-ab-gold ml-1" />
-                </a>
-              </div>
+              {activeVideo.videoId ? (
+                <iframe
+                  className="absolute inset-0 w-full h-full"
+                  src={`https://www.youtube.com/embed/${activeVideo.videoId}?autoplay=1`}
+                  title={activeVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <>
+                  <div className={`absolute inset-0 bg-gradient-to-br ${activeVideo.color}`} />
+                  <div className="relative z-10 flex items-center justify-center h-full">
+                    <a
+                      href={activeVideo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-20 h-20 rounded-full bg-ab-gold/20 border-2 border-ab-gold flex items-center justify-center hover:bg-ab-gold/40 transition-all duration-300"
+                      aria-label={`Watch ${activeVideo.title} on YouTube`}
+                    >
+                      <PlayBadgeIcon className="w-8 h-8 text-ab-gold ml-1" />
+                    </a>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="p-8">
               <span className="text-xs font-medium text-ab-gold tracking-widest uppercase mb-2 block">{activeVideo.platform}</span>
               <h2 id="video-title" className="text-3xl font-bold text-white mb-3">{activeVideo.title}</h2>
               <p className="text-ab-white/70 mb-6">{activeVideo.desc}</p>
-              
-              <div className="flex flex-wrap gap-4 text-sm text-ab-white/50">
-                <span className="flex items-center gap-2">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-                  {activeVideo.views} views
-                </span>
-                <span className="flex items-center gap-2 font-mono text-ab-gold">{activeVideo.duration}</span>
-              </div>
 
-              <MagneticButton 
+              <MagneticButton
                 variant="gold" 
                 size="lg" 
                 className="mt-6 w-full sm:w-auto"

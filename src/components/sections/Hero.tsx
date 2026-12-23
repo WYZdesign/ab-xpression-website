@@ -3,7 +3,17 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ThreeBackground } from '@/components/ui/ThreeBackground'
+import dynamic from 'next/dynamic'
+
+// Three.js + the WebGL particle field are pure client-side decoration and
+// not needed for first paint or interactivity -- statically importing them
+// put the full Three.js bundle on the critical path for every page load.
+// ssr:false also makes sense here regardless: canvas/WebGL has no
+// server-rendered equivalent anyway.
+const ThreeBackground = dynamic(
+  () => import('@/components/ui/ThreeBackground').then((m) => m.ThreeBackground),
+  { ssr: false }
+)
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { CountUp } from '@/components/ui/CountUp'
