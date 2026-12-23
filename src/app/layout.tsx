@@ -18,6 +18,11 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  // Without this, Next.js falls back to http://localhost:3000 for every
+  // relative URL in openGraph/twitter images below -- meaning every link
+  // preview (iMessage, Twitter/X, Discord, Facebook) would point at a
+  // localhost image and show nothing. Next's own build flagged this.
+  metadataBase: new URL('https://abxpression.com'),
   title: {
     default: 'AB Xpression | Melodic Rap Artist • Producer • Engineer',
     template: '%s | AB Xpression',
@@ -37,7 +42,7 @@ export const metadata: Metadata = {
     description: 'Los Angeles based Melodic Rap Artist, Producer & Engineer with 20+ years experience. XpressLyfe Brand.',
     images: [
       {
-        url: '/og-image.jpg',
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: 'AB Xpression - Abundance & Balance Xpressed',
@@ -48,7 +53,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'AB Xpression | Melodic Rap Artist',
     description: 'Los Angeles based Melodic Rap Artist, Producer & Engineer. XpressLyfe Brand.',
-    images: ['/og-image.jpg'],
+    images: ['/og-image.png'],
     creator: '@abxpression',
   },
   verification: {
