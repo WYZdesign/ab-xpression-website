@@ -5,6 +5,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { StemVault } from '@/components/sections/StemVault'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -459,6 +460,8 @@ export function Beats() {
           </div>
         </ScrollReveal>
       </div>
+
+      <StemVault />
 
       {/* Sticky Player */}
       {(showPlayer || playingId) && currentBeat && (
