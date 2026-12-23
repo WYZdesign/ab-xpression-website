@@ -7,6 +7,7 @@ import { ThreeBackground } from '@/components/ui/ThreeBackground'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { CountUp } from '@/components/ui/CountUp'
+import { PlayBadgeIcon, NoteIcon, BoxIcon, PinIcon, ChevronDownIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -144,7 +145,21 @@ export function Hero() {
       </div>
 
       {/* Gradient overlay */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-b from-ab-black/80 via-ab-black/40 to-ab-black/80" aria-hidden="true" />
+      {/* Vignette: strong at the very top (nav legibility against the busy
+          particle field), light through the middle and bottom where the
+          CTAs and stat cards live. The old symmetric from/via/to-black/80
+          put an 80%-black fade right where those buttons and stat cards
+          sit once hero content overflows a short mobile viewport (long
+          stacked headline + 4 stat cards is taller than 100vh), crushing
+          their contrast almost to invisibility. */}
+      <div
+        className="absolute inset-0 z-10"
+        style={{
+          background:
+            'linear-gradient(to bottom, rgba(10,10,10,0.75) 0%, rgba(10,10,10,0.3) 22%, rgba(10,10,10,0.15) 55%, rgba(10,10,10,0.35) 100%)',
+        }}
+        aria-hidden="true"
+      />
       
       {/* Grid pattern */}
       <div className="absolute inset-0 z-10 grid-pattern opacity-30" aria-hidden="true" />
@@ -154,10 +169,10 @@ export function Hero() {
 
       {/* Main Content */}
       <div className="relative z-20 w-full max-w-7xl px-6 py-20">
-        <div className="hero-content">
+        <div className="hero-content text-center flex flex-col items-center">
           {/* Top badge */}
           <ScrollReveal delay={0.1} y={20} duration={0.6}>
-            <div className="flex items-center gap-3 mb-8">
+            <div className="flex items-center justify-center gap-3 mb-8">
               <span className="px-4 py-1.5 text-xs font-medium tracking-widest uppercase bg-gradient-to-r from-ab-gold/20 to-ab-teal/20 border border-ab-gold/30 rounded-full text-ab-gold">
                 XpressLyfe Brand
               </span>
@@ -213,49 +228,45 @@ export function Hero() {
           </div>
 
           {/* Subtitle */}
-          <ScrollReveal delay={0.9} y={30} duration={0.8} className="max-w-2xl">
+          <ScrollReveal delay={0.9} y={30} duration={0.8} className="max-w-2xl mx-auto">
             <p className="hero-subtitle body-lg text-ab-white/70 leading-relaxed">
               Melodic Rap Artist • Producer • Engineer • 20+ Years Crafting Sound
               <br />
-              <span className="text-ab-gold font-medium">Los Angeles / DMV</span>
+              <span className="inline-flex items-center gap-1.5 text-ab-gold font-medium mt-1">
+                <PinIcon className="w-4 h-4" /> Los Angeles / DMV
+              </span>
             </p>
           </ScrollReveal>
 
           {/* CTA Buttons */}
-          <ScrollReveal delay={1.1} y={30} duration={0.8} className="hero-cta flex flex-wrap gap-4 mb-16">
-            <MagneticButton 
-              variant="gold" 
-              size="lg" 
+          <ScrollReveal delay={1.1} y={30} duration={0.8} className="hero-cta flex flex-wrap justify-center gap-4 mb-16">
+            <MagneticButton
+              variant="gold"
+              size="lg"
               href="https://distrokid.com/hyperfollow/kiiingabundance/purple-lamborgini"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Listen to Purple Lamborghini on all platforms"
             >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
+              <PlayBadgeIcon className="w-5 h-5" />
               Play Purple Lamborghini
             </MagneticButton>
-            <MagneticButton 
-              variant="outline" 
-              size="lg" 
+            <MagneticButton
+              variant="outline"
+              size="lg"
               href="#music"
               aria-label="Explore music catalog"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.82-1.5 3.3-3.3 3.3H5.7C3.9 22.3 2.4 20.8 2.4 19V6.7c0-1.82 1.5-3.3 3.3-3.3H12c1.82 0 3.3 1.5 3.3 3.3v13z" />
-              </svg>
+              <NoteIcon className="w-5 h-5" />
               Explore Music
             </MagneticButton>
-            <MagneticButton 
-              variant="ghost" 
-              size="lg" 
+            <MagneticButton
+              variant="ghost"
+              size="lg"
               href="#beats"
               aria-label="Browse beat store"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
+              <BoxIcon className="w-5 h-5" />
               Beat Store
             </MagneticButton>
           </ScrollReveal>
@@ -283,9 +294,7 @@ export function Hero() {
           {/* Scroll indicator */}
           <div className="scroll-indicator flex flex-col items-center gap-2 text-ab-white/40">
             <span className="text-xs tracking-widest uppercase">Scroll to Explore</span>
-            <svg className="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
+            <ChevronDownIcon className="w-6 h-6 animate-bounce" />
           </div>
         </div>
       </div>

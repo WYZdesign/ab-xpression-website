@@ -5,7 +5,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
-import { MicIcon, KeysIcon, NewspaperIcon, EnvelopeIcon, CameraIcon, NoteIcon, XMarkIcon } from '@/components/ui/icons'
+import { MicIcon, KeysIcon, NewspaperIcon, EnvelopeIcon, CameraIcon, XMarkIcon, YouTubeIcon, TikTokIcon, BeatStarsIcon, SpotifyIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -60,11 +60,11 @@ const contactMethods = [
 
 const socialLinks = [
   { name: 'Instagram', Icon: CameraIcon, url: 'https://instagram.com/abxpression', color: 'from-purple-600 via-pink-600 to-orange-600' },
-  { name: 'YouTube', Icon: NoteIcon, url: 'https://youtube.com/@abxpression', color: 'from-red-600 to-red-700' },
-  { name: 'TikTok', Icon: NoteIcon, url: 'https://tiktok.com/@ab_theartist', color: 'from-pink-600 via-purple-600 to-blue-600' },
+  { name: 'YouTube', Icon: YouTubeIcon, url: 'https://youtube.com/@abxpression', color: 'from-red-600 to-red-700' },
+  { name: 'TikTok', Icon: TikTokIcon, url: 'https://tiktok.com/@ab_theartist', color: 'from-pink-600 via-purple-600 to-blue-600' },
   { name: 'Twitter/X', Icon: XMarkIcon, url: 'https://twitter.com/abxpression', color: 'from-blue-600 to-blue-700' },
-  { name: 'BeatStars', Icon: KeysIcon, url: 'https://beatstars.com/abundantbeatzz', color: 'from-yellow-600 to-amber-700' },
-  { name: 'Spotify', Icon: NoteIcon, url: 'https://open.spotify.com/artist/abxpression', color: 'from-green-600 to-green-700' },
+  { name: 'BeatStars', Icon: BeatStarsIcon, url: 'https://beatstars.com/abundantbeatzz', color: 'from-yellow-600 to-amber-700' },
+  { name: 'Spotify', Icon: SpotifyIcon, url: 'https://open.spotify.com/artist/abxpression', color: 'from-green-600 to-green-700' },
 ]
 
 export function Contact() {

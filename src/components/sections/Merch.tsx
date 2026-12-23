@@ -197,25 +197,21 @@ export function Merch() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
         {/* Header */}
-        <ScrollReveal y={40} className="mb-16">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
-            <div>
-              <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
-                XpressLyfe Brand
-              </span>
-              <h2 id="merch-heading" className="text-display font-bold text-white">
-                Official Merch
-              </h2>
-            </div>
-            <MagneticButton variant="ghost" href="https://xpresslyfebrand.com" target="_blank" rel="noopener noreferrer">
-              Full Store
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            </MagneticButton>
-          </div>
-          <p className="body-lg text-ab-white/60 max-w-2xl">
-            Premium streetwear meets artist merch. Heavy fabrics, custom details, limited runs. 
+        <ScrollReveal y={40} className="mb-16 text-center flex flex-col items-center">
+          <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
+            XpressLyfe Brand
+          </span>
+          <h2 id="merch-heading" className="text-display font-bold text-white mb-6">
+            Official Merch
+          </h2>
+          <p className="body-lg text-ab-white/60 max-w-2xl mb-8">
+            Premium streetwear meets artist merch. Heavy fabrics, custom details, limited runs.
             Wear the mindset.
           </p>
+          <MagneticButton variant="ghost" href="https://xpresslyfebrand.com" target="_blank" rel="noopener noreferrer">
+            Full Store
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </MagneticButton>
         </ScrollReveal>
 
         {/* Merch Grid */}

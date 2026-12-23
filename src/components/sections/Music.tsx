@@ -5,7 +5,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
-import { NoteIcon, CloudIcon, BoxIcon, type IconProps } from '@/components/ui/icons'
+import { NoteIcon, CloudIcon, BoxIcon, SpotifyIcon, AppleMusicIcon, YouTubeIcon, BeatStarsIcon, PlayBadgeIcon, type IconProps } from '@/components/ui/icons'
 import { useTilt } from '@/hooks/useTilt'
 import { clsx } from 'clsx'
 
@@ -104,9 +104,7 @@ function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: 
           aria-hidden="true"
         />
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-          <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
+          <PlayBadgeIcon className="w-12 h-12 text-white" />
         </div>
         <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
           <span className="text-xs font-medium text-ab-gold tracking-wider uppercase">{album.type}</span>
@@ -132,7 +130,7 @@ function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: 
           onClick={(e) => { e.stopPropagation(); window.open(album.links.spotify, '_blank') }}
           aria-label={`Play ${album.title} on Spotify`}
         >
-          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+          <SpotifyIcon className="w-4 h-4" />
         </MagneticButton>
         <MagneticButton
           size="sm"
@@ -141,7 +139,7 @@ function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: 
           onClick={(e) => { e.stopPropagation(); window.open(album.links.apple, '_blank') }}
           aria-label={`Open ${album.title} on Apple Music`}
         >
-          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm7.5 14.5c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+          <AppleMusicIcon className="w-4 h-4" />
         </MagneticButton>
       </div>
     </article>
@@ -149,11 +147,11 @@ function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: 
 }
 
 const platforms: { name: string; Icon: (props: IconProps) => ReturnType<typeof NoteIcon>; color: string; url: string }[] = [
-  { name: 'Spotify', Icon: NoteIcon, color: '#1DB954', url: 'https://open.spotify.com/artist/abxpression' },
-  { name: 'Apple Music', Icon: NoteIcon, color: '#FA233B', url: 'https://music.apple.com/artist/abxpression' },
+  { name: 'Spotify', Icon: SpotifyIcon, color: '#1DB954', url: 'https://open.spotify.com/artist/abxpression' },
+  { name: 'Apple Music', Icon: AppleMusicIcon, color: '#FA233B', url: 'https://music.apple.com/artist/abxpression' },
   { name: 'SoundCloud', Icon: CloudIcon, color: '#FF5500', url: 'https://soundcloud.com/abxpression' },
-  { name: 'YouTube', Icon: NoteIcon, color: '#FF0000', url: 'https://youtube.com/@abxpression' },
-  { name: 'BeatStars', Icon: NoteIcon, color: '#D4A843', url: 'https://beatstars.com/abundantbeatzz' },
+  { name: 'YouTube', Icon: YouTubeIcon, color: '#FF0000', url: 'https://youtube.com/@abxpression' },
+  { name: 'BeatStars', Icon: BeatStarsIcon, color: '#D4A843', url: 'https://beatstars.com/abundantbeatzz' },
   { name: 'DistroKid', Icon: BoxIcon, color: '#00BFA6', url: 'https://distrokid.com/hyperfollow/kiiingabundance' },
 ]
 
@@ -259,27 +257,23 @@ export function Music() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
         {/* Header */}
-        <ScrollReveal y={40} className="mb-16">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
-                Discography
-              </span>
-              <TextReveal as="h2" className="text-display font-bold text-white">
-                Music Catalog
-              </TextReveal>
-            </div>
-            <MagneticButton variant="ghost" href="https://distrokid.com/hyperfollow/kiiingabundance" target="_blank" rel="noopener noreferrer">
-              View All Releases
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </MagneticButton>
-          </div>
-          <p className="body-lg text-ab-white/60 max-w-2xl">
-            Four projects deep and counting. Each release is a chapter — melodic hooks, conscious bars, 
+        <ScrollReveal y={40} className="mb-16 text-center flex flex-col items-center">
+          <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
+            Discography
+          </span>
+          <TextReveal as="h2" className="text-display font-bold text-white mb-6">
+            Music Catalog
+          </TextReveal>
+          <p className="body-lg text-ab-white/60 max-w-2xl mb-8">
+            Four projects deep and counting. Each release is a chapter — melodic hooks, conscious bars,
             and production that hits different.
           </p>
+          <MagneticButton variant="ghost" href="https://distrokid.com/hyperfollow/kiiingabundance" target="_blank" rel="noopener noreferrer">
+            View All Releases
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </MagneticButton>
         </ScrollReveal>
 
         {/* Albums Grid */}
@@ -337,9 +331,7 @@ export function Music() {
                       <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
                     </svg>
                   ) : (
-                    <svg className="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M8 5v14l11-7z"/>
-                    </svg>
+                    <PlayBadgeIcon className="w-8 h-8 ml-1" />
                   )}
                 </MagneticButton>
               </div>
@@ -412,7 +404,7 @@ export function Music() {
                     <span className="font-mono text-ab-gold mr-3">{String(i + 1).padStart(2, '0')}</span>
                     <span className="text-white flex-1 text-left">{track}</span>
                     <MagneticButton size="sm" variant="ghost" aria-label={`Play ${track}`}>
-                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                      <PlayBadgeIcon className="w-4 h-4" />
                     </MagneticButton>
                   </li>
                 ))}
@@ -421,15 +413,15 @@ export function Music() {
 
             <div className="mt-8 flex flex-wrap gap-3 justify-center">
               <MagneticButton variant="gold" href={activeAlbum.links.spotify} target="_blank" rel="noopener noreferrer">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                <SpotifyIcon className="w-4 h-4" />
                 Spotify
               </MagneticButton>
               <MagneticButton variant="outline" href={activeAlbum.links.apple} target="_blank" rel="noopener noreferrer">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm7.5 14.5c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+                <AppleMusicIcon className="w-4 h-4" />
                 Apple Music
               </MagneticButton>
               <MagneticButton variant="outline" href={activeAlbum.links.soundcloud} target="_blank" rel="noopener noreferrer">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.5 15H6.5c-.83 0-1.5-.67-1.5-1.5v-4c0-.83.67-1.5 1.5-1.5h11c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5z"/></svg>
+                <CloudIcon className="w-4 h-4" />
                 SoundCloud
               </MagneticButton>
             </div>

@@ -5,6 +5,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { YouTubeIcon, CameraIcon, PlayBadgeIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -181,25 +182,21 @@ export function Videos() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
         {/* Header */}
-        <ScrollReveal y={40} className="mb-16">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
-            <div>
-              <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
-                Visual Content
-              </span>
-              <h2 id="videos-heading" className="text-display font-bold text-white">
-                Videos &amp; Reels
-              </h2>
-            </div>
-            <MagneticButton variant="ghost" href="https://youtube.com/@abxpression" target="_blank" rel="noopener noreferrer">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 7.592 0 12 0 12s0 4.408.502 5.814a3.016 3.016 0 0 0 2.122 2.136C4.495 20.455 12 20.455 12 20.455s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 16.408 24 12 24 12s0-4.408-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-              YouTube Channel
-            </MagneticButton>
-          </div>
-          <p className="body-lg text-ab-white/60 max-w-2xl">
-            Music videos, behind-the-scenes, live sessions, and daily motivation. 
+        <ScrollReveal y={40} className="mb-16 text-center flex flex-col items-center">
+          <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
+            Visual Content
+          </span>
+          <h2 id="videos-heading" className="text-display font-bold text-white mb-6">
+            Videos &amp; Reels
+          </h2>
+          <p className="body-lg text-ab-white/60 max-w-2xl mb-8">
+            Music videos, behind-the-scenes, live sessions, and daily motivation.
             New content dropping constantly on the XpressLyfe channel.
           </p>
+          <MagneticButton variant="ghost" href="https://youtube.com/@abxpression" target="_blank" rel="noopener noreferrer">
+            <YouTubeIcon className="w-4 h-4" />
+            YouTube Channel
+          </MagneticButton>
         </ScrollReveal>
 
         {/* Tabs */}
@@ -217,7 +214,7 @@ export function Videos() {
                   : 'text-ab-white/60 hover:text-white'
               }`}
             >
-              <svg className="w-4 h-4 inline mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 7.592 0 12 0 12s0 4.408.502 5.814a3.016 3.016 0 0 0 2.122 2.136C4.495 20.455 12 20.455 12 20.455s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 16.408 24 12 24 12s0-4.408-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              <YouTubeIcon className="w-4 h-4 inline mr-2" />
               YouTube
             </button>
             <button
@@ -232,7 +229,7 @@ export function Videos() {
                   : 'text-ab-white/60 hover:text-white'
               }`}
             >
-              <svg className="w-4 h-4 inline mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 1.5c2.61 0 4.75 2.03 4.85 4.58.06.18.1.46.03.69l-.45 1.48c-.08.27-.4.48-.75.38-.29-.08-2.01-.69-4.28-.69s-4.03.61-4.28.69c-.35.1-.67-.12-.75-.38l-.45-1.48c-.07-.23-.03-.51.03-.69C7.25 5.53 9.39 3.5 12 3.5z"/></svg>
+              <PlayBadgeIcon className="w-4 h-4 inline mr-2" />
               Reels
             </button>
           </div>
@@ -255,7 +252,7 @@ export function Videos() {
                   <div className="relative aspect-video overflow-hidden">
                     <div className={`absolute inset-0 bg-gradient-to-br ${video.color} transition-transform duration-700 group-hover:scale-110`} />
                     <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                      <PlayBadgeIcon className="w-12 h-12 text-white" />
                     </div>
                     
                     <div className="absolute top-3 left-3">
@@ -303,7 +300,7 @@ export function Videos() {
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-pink-700 to-red-900 group-hover:scale-110 transition-transform duration-700" />
                   <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                    <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    <PlayBadgeIcon className="w-10 h-10 text-white" />
                   </div>
                   
                   <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
@@ -329,11 +326,11 @@ export function Videos() {
         <ScrollReveal delay={0.5} y={30} className="mt-20 text-center">
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <MagneticButton variant="gold" size="lg" href="https://youtube.com/@abxpression" target="_blank" rel="noopener noreferrer">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 7.592 0 12 0 12s0 4.408.502 5.814a3.016 3.016 0 0 0 2.122 2.136C4.495 20.455 12 20.455 12 20.455s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 16.408 24 12 24 12s0-4.408-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              <YouTubeIcon className="w-5 h-5" />
               Subscribe on YouTube
             </MagneticButton>
             <MagneticButton variant="outline" size="lg" href="https://instagram.com/abxpression" target="_blank" rel="noopener noreferrer">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 1.5c2.61 0 4.75 2.03 4.85 4.58.06.18.1.46.03.69l-.45 1.48c-.08.27-.4.48-.75.38-.29-.08-2.01-.69-4.28-.69s-4.03.61-4.28.69c-.35.1-.67-.12-.75-.38l-.45-1.48c-.07-.23-.03-.51.03-.69C7.25 5.53 9.39 3.5 12 3.5z"/></svg>
+              <CameraIcon className="w-5 h-5" />
               Follow on Instagram
             </MagneticButton>
           </div>
@@ -371,7 +368,7 @@ export function Videos() {
                   className="w-20 h-20 rounded-full bg-ab-gold/20 border-2 border-ab-gold flex items-center justify-center hover:bg-ab-gold/40 transition-all duration-300"
                   aria-label={`Watch ${activeVideo.title} on YouTube`}
                 >
-                  <svg className="w-8 h-8 text-ab-gold ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  <PlayBadgeIcon className="w-8 h-8 text-ab-gold ml-1" />
                 </a>
               </div>
             </div>
@@ -397,7 +394,7 @@ export function Videos() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 7.592 0 12 0 12s0 4.408.502 5.814a3.016 3.016 0 0 0 2.122 2.136C4.495 20.455 12 20.455 12 20.455s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 16.408 24 12 24 12s0-4.408-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                <YouTubeIcon className="w-5 h-5" />
                 Watch on YouTube
               </MagneticButton>
             </div>

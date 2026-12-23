@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { MenuIcon, XMarkIcon, PlayBadgeIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 const navLinks = [
@@ -101,7 +102,7 @@ export function Navigation() {
               rel="noopener noreferrer"
               aria-label="Play Purple Lamborghini"
             >
-              <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <PlayBadgeIcon className="w-4 h-4 mr-1" />
               Play
             </MagneticButton>
           </div>
@@ -115,9 +116,9 @@ export function Navigation() {
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
           >
             {isMenuOpen ? (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
+              <XMarkIcon className="w-6 h-6" />
             ) : (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <MenuIcon className="w-6 h-6" />
             )}
           </button>
         </div>
@@ -136,7 +137,7 @@ export function Navigation() {
                   key={link.label}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); scrollToSection(link.href); }}
-                  className="block px-4 py-3 text-base font-medium text-ab-white/80 hover:text-ab-gold transition-colors rounded-xl hover:bg-ab-white/5"
+                  className="block px-4 py-3 text-base font-medium text-center text-ab-white/80 hover:text-ab-gold transition-colors rounded-xl hover:bg-ab-white/5"
                 >
                   {link.label}
                 </a>
@@ -150,7 +151,7 @@ export function Navigation() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  <PlayBadgeIcon className="w-5 h-5 mr-2" />
                   Play Purple Lamborghini
                 </MagneticButton>
               </div>

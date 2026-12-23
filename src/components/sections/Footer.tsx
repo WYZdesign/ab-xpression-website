@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { CameraIcon, YouTubeIcon, TikTokIcon, XMarkIcon, NoteIcon, BeatStarsIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -121,17 +122,17 @@ export function Footer() {
               <br />Abundance & Balance Xpressed
             </p>
             <div className="flex gap-3">
-              <a href="https://instagram.com/abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300" aria-label="Instagram">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 1.5c2.61 0 4.75 2.03 4.85 4.58.06.18.1.46.03.69l-.45 1.48c-.08.27-.4.48-.75.38-.29-.08-2.01-.69-4.28-.69s-4.03.61-4.28.69c-.35.1-.67-.12-.75-.38l-.45-1.48c-.07-.23-.03-.51.03-.69C7.25 5.53 9.39 3.5 12 3.5z"/></svg>
+              <a href="https://instagram.com/abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="Instagram">
+                <CameraIcon className="w-5 h-5" />
               </a>
-              <a href="https://youtube.com/@abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300" aria-label="YouTube">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 7.592 0 12 0 12s0 4.408.502 5.814a3.016 3.016 0 0 0 2.122 2.136C4.495 20.455 12 20.455 12 20.455s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 16.408 24 12 24 12s0-4.408-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              <a href="https://youtube.com/@abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="YouTube">
+                <YouTubeIcon className="w-5 h-5" />
               </a>
-              <a href="https://tiktok.com/@ab_theartist" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300" aria-label="TikTok">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 1.5c2.61 0 4.75 2.03 4.85 4.58.06.18.1.46.03.69l-.45 1.48c-.08.27-.4.48-.75.38-.29-.08-2.01-.69-4.28-.69s-4.03.61-4.28.69c-.35.1-.67-.12-.75-.38l-.45-1.48c-.07-.23-.03-.51.03-.69C7.25 5.53 9.39 3.5 12 3.5z"/></svg>
+              <a href="https://tiktok.com/@ab_theartist" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="TikTok">
+                <TikTokIcon className="w-5 h-5" />
               </a>
-              <a href="https://twitter.com/abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300" aria-label="Twitter/X">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg>
+              <a href="https://twitter.com/abxpression" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-xl glass-gold flex items-center justify-center text-ab-white/70 hover:text-ab-gold hover:border-ab-gold/50 transition-all duration-300 hover:-translate-y-1" aria-label="Twitter/X">
+                <XMarkIcon className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -158,7 +159,7 @@ export function Footer() {
               {footerLinks.beats.map((link) => (
                 <li key={link.label}>
                   <a href={link.href} className="text-ab-white/60 hover:text-ab-teal transition-colors text-sm flex items-center gap-2">
-                    {link.href.includes('beatstars') && <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.5 15H6.5c-.83 0-1.5-.67-1.5-1.5v-4c0-.83.67-1.5 1.5-1.5h11c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5z"/></svg>}
+                    {link.href.includes('beatstars') && <BeatStarsIcon className="w-4 h-4" />}
                     {link.label}
                   </a>
                 </li>

@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { useTilt } from '@/hooks/useTilt'
+import { BeatStarsIcon, PlayBadgeIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -123,7 +124,7 @@ function BeatPackCard({ pack, onOpen }: { pack: (typeof beatPacks)[number]; onOp
         <div className={`absolute inset-0 bg-gradient-to-br ${pack.color} transition-transform duration-700 group-hover:scale-110`} />
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
           <MagneticButton size="lg" variant="gold" className="pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <PlayBadgeIcon className="w-6 h-6" />
           </MagneticButton>
         </div>
         <div className="absolute top-4 left-4 right-4 flex justify-between">
@@ -286,25 +287,21 @@ export function Beats() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
         {/* Header */}
-        <ScrollReveal y={40} className="mb-16">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
-            <div>
-              <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
-                Beat Store
-              </span>
-              <h2 id="beats-heading" className="text-display font-bold text-white">
-                Premium Beats &amp; Packs
-              </h2>
-            </div>
-            <MagneticButton variant="outline" href="https://beatstars.com/abundantbeatzz" target="_blank" rel="noopener noreferrer">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.5 15H6.5c-.83 0-1.5-.67-1.5-1.5v-4c0-.83.67-1.5 1.5-1.5h11c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5z"/></svg>
-              Full Catalog on BeatStars
-            </MagneticButton>
-          </div>
-          <p className="body-lg text-ab-white/60 max-w-2xl">
-            12+ years crafting sounds. 500+ beats in the vault. Every track mixed & mastered 
+        <ScrollReveal y={40} className="mb-16 text-center flex flex-col items-center">
+          <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
+            Beat Store
+          </span>
+          <h2 id="beats-heading" className="text-display font-bold text-white mb-6">
+            Premium Beats &amp; Packs
+          </h2>
+          <p className="body-lg text-ab-white/60 max-w-2xl mb-8">
+            12+ years crafting sounds. 500+ beats in the vault. Every track mixed & mastered
             for radio-ready quality. Lease or own exclusive rights.
           </p>
+          <MagneticButton variant="outline" href="https://beatstars.com/abundantbeatzz" target="_blank" rel="noopener noreferrer">
+            <BeatStarsIcon className="w-4 h-4" />
+            Full Catalog on BeatStars
+          </MagneticButton>
         </ScrollReveal>
 
         {/* Tabs */}
@@ -382,7 +379,7 @@ export function Beats() {
                         {playingDemo === beat.demo ? (
                           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                         ) : (
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                          <PlayBadgeIcon className="w-4 h-4" />
                         )}
                       </MagneticButton>
                     </div>
@@ -398,7 +395,7 @@ export function Beats() {
                       {playingDemo === beat.demo ? (
                         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                       ) : (
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <PlayBadgeIcon className="w-4 h-4" />
                       )}
                     </MagneticButton>
                   </div>
@@ -486,7 +483,7 @@ export function Beats() {
 
             <div className="mt-8 flex gap-4">
               <MagneticButton variant="gold" size="lg" href="https://beatstars.com/abundantbeatzz" target="_blank" rel="noopener noreferrer">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.5 15H6.5c-.83 0-1.5-.67-1.5-1.5v-4c0-.83.67-1.5 1.5-1.5h11c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5z"/></svg>
+                <BeatStarsIcon className="w-5 h-5" />
                 Buy on BeatStars
               </MagneticButton>
               <MagneticButton variant="outline" size="lg" href="#contact" aria-label="Inquire about exclusive rights">

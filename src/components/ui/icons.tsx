@@ -179,3 +179,104 @@ export function XMarkIcon(props: IconProps) {
     </svg>
   )
 }
+
+// Platform marks below are deliberately NOT redraws of each service's
+// trademarked logo -- they're original glyphs in this site's own line-icon
+// style that read as "that kind of platform" (a soundwave for streaming, a
+// play badge for video) without reproducing anyone's protected mark.
+
+export function SpotifyIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M7 10.5c3-1 7-1 10 .8M6.5 13.5c2.6-.8 6-.8 8.5.6M7 16.3c2-.5 4.5-.5 6.3.5" />
+    </svg>
+  )
+}
+
+export function AppleMusicIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M9 17.5V7l8-1.6v10" />
+      <circle cx="6.8" cy="17.8" r="2.3" />
+      <circle cx="14.8" cy="15.6" r="2.3" />
+    </svg>
+  )
+}
+
+export function YouTubeIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="5.5" width="18" height="13" rx="3.5" />
+      <path d="M10.5 9.5v5l4.5-2.5-4.5-2.5Z" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function TikTokIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M11 3v11.5a3.5 3.5 0 1 1-2.8-3.43" />
+      <path d="M11 3a5.5 5.5 0 0 0 5.5 5.5V11A8 8 0 0 1 11 9.3" />
+    </svg>
+  )
+}
+
+export function BeatStarsIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m12 3 1.8 4.6L18.5 9l-3.6 3 1 5-3.9-2.6L8.1 17l1-5-3.6-3 4.7-1.4L12 3Z" />
+    </svg>
+  )
+}
+
+export function StarIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m12 4 2.2 5.5 5.9.4-4.5 3.8 1.5 5.7L12 16.3l-5.1 3.1 1.5-5.7-4.5-3.8 5.9-.4L12 4Z" />
+    </svg>
+  )
+}
+
+export function QuoteIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M7 8a3.5 3.5 0 0 0-3.5 3.5V16h4.5v-4.5H5.6A2 2 0 0 1 7.5 9.5V8H7Zm9.5 0a3.5 3.5 0 0 0-3.5 3.5V16H17.5v-4.5h-2.4A2 2 0 0 1 17 9.5V8h-.5Z" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  )
+}
+
+export function PinIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21Z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </svg>
+  )
+}
+
+export function MenuIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 7h16M4 12h16M4 17h10" />
+    </svg>
+  )
+}
+
+export function PlayBadgeIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M10 8.5v7l6-3.5-6-3.5Z" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
