@@ -32,10 +32,6 @@ body {
   cursor: none;
 }
 
-:root {
-  --font-jetbrains-mono: 'JetBrains Mono', 'Fira Mono', 'Fira Code', 'Consolas', 'Monaco', 'monospace';
-}
-
 /* Custom cursor */
 .custom-cursor {
   position: fixed;
@@ -179,10 +175,72 @@ html.lenis {
 
 /* Grid pattern */
 .grid-pattern {
-  background-image: 
+  background-image:
     linear-gradient(rgba(212, 168, 67, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(212, 168, 67, 0.05) 1px, transparent 1px);
   background-size: 60px 60px;
+}
+
+/* ABOS section: CRT scanlines + a short, bounded glitch accent on hover.
+   Scoped to this one section only -- it's an intentional retro-desktop
+   texture for that concept, not a site-wide effect. */
+.abos-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+}
+
+.abos-glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.abos-glitch::before,
+.abos-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.abos-glitch:hover::before {
+  color: #00c2c7;
+  opacity: 0.7;
+  animation: abos-glitch-shift-1 0.35s steps(2, jump-none) 1;
+}
+
+.abos-glitch:hover::after {
+  color: #d4a843;
+  opacity: 0.7;
+  animation: abos-glitch-shift-2 0.35s steps(2, jump-none) 1;
+}
+
+@keyframes abos-glitch-shift-1 {
+  0% { transform: translate(0, 0); opacity: 0; }
+  30% { transform: translate(-2px, 1px); opacity: 0.7; }
+  60% { transform: translate(2px, -1px); opacity: 0.5; }
+  100% { transform: translate(0, 0); opacity: 0; }
+}
+
+@keyframes abos-glitch-shift-2 {
+  0% { transform: translate(0, 0); opacity: 0; }
+  30% { transform: translate(2px, -1px); opacity: 0.7; }
+  60% { transform: translate(-2px, 1px); opacity: 0.5; }
+  100% { transform: translate(0, 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abos-glitch:hover::before,
+  .abos-glitch:hover::after {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 /* Marquee animation */

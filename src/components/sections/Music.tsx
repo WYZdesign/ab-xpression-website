@@ -335,7 +335,7 @@ export function Music() {
               </svg>
             </button>
 
-            <div className="aspect-square rounded-2xl overflow-hidden mb-6">
+            <div className="relative aspect-square rounded-2xl overflow-hidden mb-6">
               <div className={`absolute inset-0 bg-gradient-to-br ${activeAlbum.color}`} />
             </div>
 

@@ -1,7 +1,18 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
+
+// Terminal-style boot log, played once the section first scrolls into view.
+// Pure flavor text describing this component's own real init steps --
+// nothing fabricated about the artist here, just a skeuomorphic touch
+// matching the "booted up like your own desktop" concept.
+const BOOT_LINES = [
+  'INITIALIZING AB_OS...',
+  'MOUNTING CATALOG...',
+  'LOADING QUICK LAUNCH...',
+  'SYNCING CLOCK [LOS ANGELES]...',
+]
 
 // A fake-desktop-OS section, directly inspired by jpegmafia.net's whole-site
 // concept (a menu bar with a live clock, a Finder-style window, desktop
@@ -75,6 +86,14 @@ export function ABOperatingSystem() {
   const [clock, setClock] = useState<string | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
 
+  // Boot sequence: identical, empty state on server and client (nothing
+  // plays until an IntersectionObserver confirms we're on the client and
+  // the section is actually in view), then types out BOOT_LINES once.
+  const sectionRef = useRef<HTMLElement>(null)
+  const [visibleLines, setVisibleLines] = useState(0)
+  const [booted, setBooted] = useState(false)
+  const hasBootedRef = useRef(false)
+
   useEffect(() => {
     const update = () => {
       const now = new Date()
@@ -87,17 +106,53 @@ export function ABOperatingSystem() {
     return () => window.clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (hasBootedRef.current) return
+        if (!entries.some((e) => e.isIntersecting)) return
+        hasBootedRef.current = true
+
+        setVisibleLines(1)
+        BOOT_LINES.slice(1).forEach((_, i) => {
+          window.setTimeout(() => setVisibleLines(i + 2), 220 * (i + 1))
+        })
+        window.setTimeout(() => setBooted(true), 220 * BOOT_LINES.length + 260)
+      },
+      { threshold: 0.3 }
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
   const active = quickLaunch[activeIndex]
 
   return (
-    <section id="ab-os" className="relative bg-ab-black py-24 overflow-hidden" aria-label="AB OS interactive hub">
+    <section ref={sectionRef} id="ab-os" className="relative bg-ab-black py-24 overflow-hidden" aria-label="AB OS interactive hub">
       <div className="relative z-10 max-w-6xl mx-auto px-6">
         <ScrollReveal>
           <div className="text-center mb-12">
-            <span className="inline-block px-4 py-1.5 rounded-full border border-ab-gold/30 text-ab-gold text-xs tracking-[0.2em] uppercase mb-4">
-              Boot Sequence Complete
-            </span>
-            <h2 className="text-4xl md:text-6xl font-bold text-ab-white">
+            {booted ? (
+              <span className="inline-block px-4 py-1.5 rounded-full border border-ab-gold/30 text-ab-gold text-xs tracking-[0.2em] uppercase mb-4">
+                Boot Sequence Complete
+              </span>
+            ) : (
+              <div
+                className="inline-flex flex-col items-start gap-0.5 px-4 py-2 rounded-lg border border-ab-gold/20 bg-black/40 text-[11px] font-mono text-ab-teal/80 mb-4 min-h-[2.75rem] min-w-[14rem]"
+                aria-hidden="true"
+              >
+                {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
+                  <span key={line}>
+                    {line}
+                    {i === visibleLines - 1 && <span className="animate-pulse">_</span>}
+                  </span>
+                ))}
+              </div>
+            )}
+            <h2 className="abos-glitch text-4xl md:text-6xl font-bold text-ab-white" data-text="ABOS">
               AB<span className="text-ab-gold">OS</span>
             </h2>
             <p className="text-ab-white/50 mt-3 max-w-xl mx-auto">
@@ -107,7 +162,10 @@ export function ABOperatingSystem() {
         </ScrollReveal>
 
         {/* The "desktop" window */}
-        <div className="rounded-2xl overflow-hidden border border-ab-white/10 shadow-2xl shadow-ab-purple/20 bg-gradient-to-br from-[#0d0d12] to-black">
+        <div className="relative rounded-2xl overflow-hidden border border-ab-white/10 shadow-2xl shadow-ab-purple/20 bg-gradient-to-br from-[#0d0d12] to-black">
+          {/* CRT scanline overlay -- purely decorative, pointer-events-none so it never blocks clicks */}
+          <div className="abos-scanlines absolute inset-0 pointer-events-none z-20" aria-hidden="true" />
+
           {/* Menu bar */}
           <div className="flex items-center justify-between px-4 h-10 bg-black/60 border-b border-ab-white/10 backdrop-blur-sm">
             <div className="flex items-center gap-5 text-[13px] text-ab-white/70">
