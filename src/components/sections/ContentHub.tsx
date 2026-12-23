@@ -191,7 +191,7 @@ export function ContentHub() {
               { id: 'drops', label: 'Drops', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> },
               { id: 'easter-eggs', label: 'Easter Eggs', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 1.5c2.61 0 4.75 2.03 4.85 4.58.06.18.1.46.03.69l-.45 1.48c-.08.27-.4.48-.75.38-.29-.08-2.01-.69-4.28-.69s-4.03.61-4.28.69c-.35.1-.67-.12-.75-.38l-.45-1.48c-.07-.23-.03-.51.03-.69C7.25 5.53 9.39 3.5 12 3.5z"/></svg> },
               { id: 'community', label: 'Community', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> },
-            ].map((tab) => (
+            ] as const).map((tab) => (
               <button
                 key={tab.id}
                 role="tab"
