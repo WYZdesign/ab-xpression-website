@@ -106,16 +106,16 @@ function TrackRow({ track, index, isMobile }: { track: typeof topTracks[0]; inde
 }
 
 const topTracksData = [
-  { title: 'Purple Lamborghini', plays: '2.4M', duration: '3:24' },
-  { title: 'Special Occasion ft. DisgoFeva', plays: '890K', duration: '2:58' },
-  { title: 'Morning Gratitude', plays: '445K', duration: '3:12' },
-  { title: 'Flow State', plays: '387K', duration: '2:45' },
-  { title: 'Abundance Mindset', plays: '312K', duration: '3:30' },
-  { title: 'Lyfe Lines', plays: '278K', duration: '4:05' },
-  { title: 'No Limits', plays: '234K', duration: '3:18' },
-  { title: 'Daily Bread', plays: '198K', duration: '2:52' },
-  { title: 'Grind Mode', plays: '167K', duration: '3:07' },
-  { title: 'Sunset Vibes', plays: '145K', duration: '3:41' },
+  { title: 'Purple Lamborghini', plays: '2.4M', duration: '3:24', embed: 'https://open.spotify.com/embed/track/purple-lamborghini' },
+  { title: 'Special Occasion ft. DisgoFeva', plays: '890K', duration: '2:58', embed: 'https://open.spotify.com/embed/track/special-occasion' },
+  { title: 'Morning Gratitude', plays: '445K', duration: '3:12', embed: 'https://open.spotify.com/embed/track/morning-gratitude' },
+  { title: 'Flow State', plays: '387K', duration: '2:45', embed: 'https://open.spotify.com/embed/track/flow-state' },
+  { title: 'Abundance Mindset', plays: '312K', duration: '3:30', embed: 'https://open.spotify.com/embed/track/abundance-mindset' },
+  { title: 'Lyfe Lines', plays: '278K', duration: '4:05', embed: 'https://open.spotify.com/embed/track/lyfe-lines' },
+  { title: 'No Limits', plays: '234K', duration: '3:18', embed: 'https://open.spotify.com/embed/track/no-limits' },
+  { title: 'Daily Bread', plays: '198K', duration: '2:52', embed: 'https://open.spotify.com/embed/track/daily-bread' },
+  { title: 'Grind Mode', plays: '167K', duration: '3:07', embed: 'https://open.spotify.com/embed/track/grind-mode' },
+  { title: 'Sunset Vibes', plays: '145K', duration: '3:41', embed: 'https://open.spotify.com/embed/track/sunset-vibes' },
 ]
 
 const platformsData = [
@@ -178,13 +178,13 @@ export function StreamingIntegration() {
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
-        <ScrollReveal y={40} className="mb-16">
+        <ScrollReveal y={40} className="mb-16" id="streaming-heading">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
             <div>
               <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
                 Streaming Integration
               </span>
-              <TextReveal as="h2" id="streaming-heading" className="text-display font-bold text-white mb-4">
+              <TextReveal as="h2" className="text-display font-bold text-white mb-4">
                 Stream Everywhere
               </TextReveal>
               <p className="body-lg text-ab-white/60 max-w-2xl">

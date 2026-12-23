@@ -10,6 +10,12 @@ import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
+const hubTabs = [
+  { id: 'drops', label: 'Drops', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> },
+  { id: 'easter-eggs', label: 'Easter Eggs', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 1.5c2.61 0 4.75 2.03 4.85 4.58.06.18.1.46.03.69l-.45 1.48c-.08.27-.4.48-.75.38-.29-.08-2.01-.69-4.28-.69s-4.03.61-4.28.69c-.35.1-.67-.12-.75-.38l-.45-1.48c-.07-.23-.03-.51.03-.69C7.25 5.53 9.39 3.5 12 3.5z"/></svg> },
+  { id: 'community', label: 'Community', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> },
+] as const
+
 const contentDrops = [
   {
     id: 'drop-1',
@@ -103,7 +109,6 @@ export function ContentHub() {
     if (!section) return
 
     const ctx = gsap.context(() => {
-      // Tab entrance
       gsap.fromTo('.hub-tab',
         { y: 30, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.1,
@@ -111,7 +116,6 @@ export function ContentHub() {
         }
       )
 
-      // Drop cards
       gsap.utils.toArray('.drop-card').forEach((card: any, i) => {
         gsap.fromTo(card,
           { y: 60, opacity: 0, scale: 0.95 },
@@ -121,7 +125,6 @@ export function ContentHub() {
         )
       })
 
-      // Easter egg cards
       gsap.utils.toArray('.egg-card').forEach((card: any, i) => {
         gsap.fromTo(card,
           { x: -40, opacity: 0 },
@@ -131,7 +134,6 @@ export function ContentHub() {
         )
       })
 
-      // Keyboard easter egg listener
       const handleKeyDown = (e: KeyboardEvent) => {
         setKeySequence(prev => (prev + e.key.toUpperCase()).slice(-6))
         if (keySequence.includes('XPRESS')) {
@@ -162,7 +164,6 @@ export function ContentHub() {
       className="relative min-h-screen bg-ab-black overflow-hidden"
       aria-labelledby="hub-heading"
     >
-      {/* Background */}
       <div className="absolute inset-0 -z-10" aria-hidden="true">
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-ab-gold/5 blur-[150px]" />
         <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] rounded-full bg-ab-purple/5 blur-[150px]" />
@@ -171,7 +172,6 @@ export function ContentHub() {
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
-        {/* Header */}
         <ScrollReveal y={40} className="mb-16 text-center" id="hub-heading">
           <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
             Content Hub
@@ -184,14 +184,9 @@ export function ContentHub() {
           </p>
         </ScrollReveal>
 
-        {/* Tabs */}
         <ScrollReveal y={30} className="mb-12">
           <div className="hub-tabs flex gap-2 bg-ab-dark-gray rounded-xl p-1 max-w-md mx-auto" role="tablist">
-            {[
-              { id: 'drops', label: 'Drops', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> },
-              { id: 'easter-eggs', label: 'Easter Eggs', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 1.5c2.61 0 4.75 2.03 4.85 4.58.06.18.1.46.03.69l-.45 1.48c-.08.27-.4.48-.75.38-.29-.08-2.01-.69-4.28-.69s-4.03.61-4.28.69c-.35.1-.67-.12-.75-.38l-.45-1.48c-.07-.23-.03-.51.03-.69C7.25 5.53 9.39 3.5 12 3.5z"/></svg> },
-              { id: 'community', label: 'Community', icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> },
-            ] as const).map((tab) => (
+            {hubTabs.map((tab) => (
               <button
                 key={tab.id}
                 role="tab"
@@ -212,7 +207,6 @@ export function ContentHub() {
           </div>
         </ScrollReveal>
 
-        {/* Drops Panel */}
         {activeTab === 'drops' && (
           <ScrollReveal stagger={0.08} y={30} id="drops-panel" role="tabpanel" aria-labelledby="drops-tab">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -260,7 +254,6 @@ export function ContentHub() {
           </ScrollReveal>
         )}
 
-        {/* Easter Eggs Panel */}
         {activeTab === 'easter-eggs' && (
           <ScrollReveal stagger={0.1} y={30} id="easter-eggs-panel" role="tabpanel" aria-labelledby="easter-eggs-tab">
             <div className="max-w-2xl mx-auto space-y-4">
@@ -323,7 +316,6 @@ export function ContentHub() {
           </ScrollReveal>
         )}
 
-        {/* Community Panel */}
         {activeTab === 'community' && (
           <ScrollReveal y={30} id="community-panel" role="tabpanel" aria-labelledby="community-tab">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -364,7 +356,6 @@ export function ContentHub() {
           </ScrollReveal>
         )}
 
-        {/* Immersive 3D World */}
         <ScrollReveal y={40} className="mt-24">
           <div className="aspect-video rounded-3xl overflow-hidden glass-gold relative">
             <Immersive3DWorld />

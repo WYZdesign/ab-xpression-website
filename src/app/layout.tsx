@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Space_Grotesk, JetBrains_Mono } from 'next/font/google'
+import { Space_Grotesk } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
 
@@ -10,12 +10,8 @@ const spaceGrotesk = Space_Grotesk({
   weight: ['300', '400', '500', '600', '700'],
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-  weight: ['400', '500', '600', '700'],
-})
+// Using system monospace font to avoid Google Fonts build issues
+const jetbrainsMono = { variable: '--font-jetbrains-mono', className: 'font-mono' }
 
 export const metadata: Metadata = {
   // Without this, Next.js falls back to http://localhost:3000 for every

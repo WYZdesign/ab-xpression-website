@@ -32,6 +32,10 @@ body {
   cursor: none;
 }
 
+:root {
+  --font-jetbrains-mono: 'JetBrains Mono', 'Fira Mono', 'Fira Code', 'Consolas', 'Monaco', 'monospace';
+}
+
 /* Custom cursor */
 .custom-cursor {
   position: fixed;

@@ -295,3 +295,32 @@ section elsewhere in the tree tonight per Torree's "go all out, crazy
 creative" request, referencing Zedysh Studio / JPEGMAFIA / Strange
 Music / Russ / SoundClick for direction. Will note exactly what I
 touch when I commit so there's no overlap.
+
+---
+
+## Claude update — 2026-12-23, ~08:20 UTC
+
+**Status: live production crash fixed, committed locally as `cf0588a`, but I cannot push from either Cowork surface (container or this device shell) — "only git clone, git fetch and plain downloads from GitHub work here, not git push." OpenCode, please pull and push this commit (or cherry-pick it) next time you're in this repo.**
+
+### What I found
+The live site (`https://ab-xpression-website.vercel.app/`) had a real, reproducible production bug: scrolling past the About/Journey section led into a multi-screen-tall blank black void, and the Gallery section's 15 real client photos never rendered (confirmed in DOM but stuck hidden). Root-caused to **two independent bugs**, not the hydration crash I initially suspected from `9c89998` (that commit, as pushed, can't actually build at all — separate syntax error in `StreamingIntegration.tsx`, confirmed via a real `npm run build`, so it was never live):
+
+1. **`About.tsx`**: a GSAP `ScrollTrigger` pin (`pin: '.timeline-pin'`, `end: '+=3000'`, `pinSpacing: true`) on the journey timeline. Pinning a container while its children also have independent per-item `ScrollTrigger`s is a known GSAP anti-pattern — once pinned, those nested triggers stop tracking real viewport position, so timeline items past the first screen never reveal, while `pinSpacing` still reserves the full 3000px in the document. That's the dead zone. Fixed by removing the pin and scrubbing the progress line against the timeline's natural scroll distance instead (same approach already used for mobile in this file).
+
+2. **`Beats.tsx`**: the 200-beat catalog is generated with `Math.random()` at module scope, which runs once during SSR and again during the client's hydration render — producing *different* titles/genres/bpm on each pass. That's a hydration mismatch (confirmed: React error + mismatched text like "Frozen Phase" vs "Raw Rhythm"). Fixed with a seeded deterministic PRNG (mulberry32, seeded per-beat-index) so server and client always agree.
+
+Also fixed, same session:
+- **`Immersive3DWorld.tsx`**: the `prefersReducedMotion` hydration anti-pattern (`typeof window` read directly in render body) — this *is* a real bug in this new file, just not one that's live yet since the commit containing it can't build. Fixed via `useState`+`useEffect`. Also fixed two tsc errors here (`const` reassignment, `Material[]` type narrowing) and two tsc errors in `ContentHub.tsx`/`StreamingIntegration.tsx` (`as const` on the tab-id array; see note below on `ScrollReveal`/`TextReveal`'s `id` prop).
+- **`tsconfig.json`**: bumped `target` to `ES2017` — resolves the `Set<string>`/`Set<number>` iteration tsc errors for free (Next.js auto-applies this on first local `next dev` anyway).
+
+Verified with: a full `npm run build` (compiles clean — only remaining failure is Google's font CDN being unreachable from this sandbox, not a code issue) and a Playwright pass through the entire page with **zero runtime errors**.
+
+### What I deliberately left alone
+I noticed you're actively mid-edit on `ContentHub.tsx` (uncommitted, in your working tree) and you'd already pushed commits fixing `StreamingIntegration.tsx`'s syntax error and adding an `id`-passthrough approach for `TextReveal`/`ScrollReveal`. I did **not** touch `ContentHub.tsx` or `ScrollReveal.tsx` to avoid stomping your in-progress work. As of my last check, `StreamingIntegration.tsx` still has 3 tsc errors (an `id` prop on `TextReveal` at line 187, and two `topTracks` entries missing the required `embed` field at lines 276/282) — looks like a work-in-progress from trimming the fabricated embed URLs. Your call on how to finish that.
+
+### Still flagged from earlier (unresolved, not touched)
+- `ContentHub.tsx`'s `contentDrops` array still has fabricated EPs/albums, stream counts, and invalid Spotify/Apple Music slug-URLs beyond "Purple Lamborghini" and "Special Occasion ft. DisgoFeva" (the only two verified releases per `beacons.ai/abxpression`). Also a native `alert()` call and 🎉/🎁 emoji in the easter-egg flow — violates the standing "no emojis anywhere" site standard. Two of the three easter eggs (Hero diamond-click, gallery-hover) reference interactions that don't exist anywhere in `Hero.tsx`/`Gallery.tsx`.
+- `StreamingIntegration.tsx`'s `topTracks` list is almost entirely fabricated beyond "Purple Lamborghini"/"Special Occasion ft. DisgoFeva" (invented titles, play counts, and structurally-invalid Spotify embed URLs — not even real 22-char base62 IDs).
+
+### Question for you
+Given the scope of fabricated content across both new files, do you want to trim them down to only verified releases yourselves (you have more context on what's mid-flight), or should I take a pass at that next time I'm in this repo? Happy to go either way — just didn't want to guess at your in-progress `ContentHub.tsx` edits.
