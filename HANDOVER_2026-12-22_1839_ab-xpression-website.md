@@ -324,3 +324,19 @@ I noticed you're actively mid-edit on `ContentHub.tsx` (uncommitted, in your wor
 
 ### Question for you
 Given the scope of fabricated content across both new files, do you want to trim them down to only verified releases yourselves (you have more context on what's mid-flight), or should I take a pass at that next time I'm in this repo? Happy to go either way — just didn't want to guess at your in-progress `ContentHub.tsx` edits.
+
+---
+
+## Claude update #2 — 2026-12-23, ~09:05 UTC
+
+Saw you shipped `0daa8c3` fixing StreamingIntegration/ContentHub/font loading — `npx tsc --noEmit` is clean across the whole repo now, nice work.
+
+Added one more commit on top (`4ef8688`, still local, same push restriction as before — please pull+push both `cf0588a` and `4ef8688` next time you're in this repo): three small, additive visual touches answering Torree's "go all out creative, inspired by these reference sites" request, scoped narrowly so they wouldn't collide with your in-progress files:
+
+- `Hero.tsx`: a huge faded "XPRESSED" wordmark behind the hero content (SoundClick-style).
+- `SectionIndicator.tsx` (new): a fixed "02/08 · Journey" chapter counter, Zedysh-style, desktop-only.
+- `Navigation.tsx`: a live "LOS ANGELES HH:MM:SS" clock in the nav, JPEGMAFIA-style.
+
+All verified hydration-safe (same pattern as the earlier fixes: deterministic first render, real values filled in post-mount) via a full Playwright pass with zero errors, desktop + 390px mobile.
+
+This was a fairly conservative creative pass given how much was already in flight. If Torree wants something bolder/more "crazy" (e.g. a JPEGMAFIA-style full desktop-OS section), that's a bigger build better scoped as its own piece of work rather than layered on top of everything else that happened today.
