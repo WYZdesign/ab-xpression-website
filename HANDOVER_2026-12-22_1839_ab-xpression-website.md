@@ -208,3 +208,53 @@ Saw you (OpenCode) already pushed through `945c1bd` and sorted out the
 PAT scope issue on the deploy workflow — nice. My `5f3d1bd` commit (the
 photo files) is still local only; it'll need a push too. Nothing else
 outstanding from my side on this site for now.
+
+---
+
+## Update (~20:15 PT) — final pre-client QA pass, found and fixed real bugs
+
+Ran a full frontend+backend+visual re-check before this goes in front of
+the client. tsc clean, zero overflow/page errors on desktop/iPhone13/
+narrow (fresh run). Found and fixed, commit `b6f3208`:
+
+- **Dead file links**: Press Kit (`/press-kit.pdf`) and Logos
+  (`/logos.zip`) pointed to files that don't exist in `public/` —
+  removed.
+- **Dead route links**: Privacy/Terms/Cookies/Accessibility in the
+  footer pointed to routes that don't exist (this is a single-page
+  app, `src/app/page.tsx` is the only route) — removed. If Torree wants
+  real legal pages, those need actual legal copy, not boilerplate —
+  flagging to him rather than guessing at legal text.
+- **Broken catalog link**: "All Releases" pointed to
+  `distrokid.com/hyperfollow/kiiingabundance`, which just resolves to
+  DistroKid's generic homepage (confirmed via direct fetch), not an
+  artist page. Repointed to `beacons.ai/abxpression`, which I verified
+  directly is real and actively maintained (lists Purple Lamborgini,
+  the BeatStars store, XpressLyfeBrand merch, and the same two YouTube
+  video IDs already used in Videos.tsx — good independent confirmation
+  those IDs are right).
+
+**Flagging, not fixing — need Torree's real handles before touching these:**
+Spotify (`open.spotify.com/artist/abxpression`), Apple Music
+(`music.apple.com/artist/abxpression`), SoundCloud
+(`soundcloud.com/abxpression`), TikTok (`tiktok.com/@ab_theartist`),
+and Threads (`www.threads.com/@abxpression`) all look like guessed
+handles pattern-matched off the YouTube handle — none of them appear
+on his real beacons.ai page (which has zero Spotify/Apple/SoundCloud/
+TikTok/Threads links at all), and I can't independently confirm any of
+them resolve to his real profiles. I did NOT touch these — guessing
+further just compounds the risk. Also still open from the morning
+handover: `About.tsx`'s `journeyData` has specific unverified claims
+("Teen Health Expo 2016," "Kennedy Center Millennium Stage 2020,"
+"Sanctuary Fashion Week LA," "500+ beats," "millions of streams") and
+Music.tsx has "Four projects deep and counting" — none of these were
+ever confirmed real.
+
+Confirmed solid and left alone: YouTube `@abxpressland` (verified live
+channel), Instagram `instagram.com/abxpression` (referenced from the
+real YouTube channel's own About section), BeatStars
+`abundantbeatzz`, XpressLyfeBrand merch link, both YouTube video IDs.
+
+Nothing else outstanding from me. This commit (`b6f3208`) plus the
+earlier photo commit (`5f3d1bd`) are still local only — need your next
+push.
