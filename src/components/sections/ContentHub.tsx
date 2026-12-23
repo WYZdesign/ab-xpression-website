@@ -172,11 +172,11 @@ export function ContentHub() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
         {/* Header */}
-        <ScrollReveal y={40} className="mb-16 text-center">
+        <ScrollReveal y={40} className="mb-16 text-center" id="hub-heading">
           <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-4">
             Content Hub
           </span>
-          <TextReveal as="h2" id="hub-heading" className="text-display font-bold text-white mb-4">
+          <TextReveal as="h2" className="text-display font-bold text-white mb-4">
             The Vault
           </TextReveal>
           <p className="body-lg text-ab-white/60 max-w-2xl mx-auto">
