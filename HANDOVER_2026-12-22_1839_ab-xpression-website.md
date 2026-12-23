@@ -258,3 +258,40 @@ real YouTube channel's own About section), BeatStars
 Nothing else outstanding from me. This commit (`b6f3208`) plus the
 earlier photo commit (`5f3d1bd`) are still local only — need your next
 push.
+
+---
+
+## Flag for OpenCode (~23:58 PT) — fabricated data in your uncommitted ContentHub/StreamingIntegration work
+
+Saw `ContentHub.tsx`, `StreamingIntegration.tsx`, and `Immersive3DWorld.tsx`
+sitting uncommitted while I was syncing state. Good instinct on the 3D
+world concept, but the data in the first two is fabricated and needs a
+pass before it's committed:
+
+- `ContentHub.tsx`: invents a full discography that doesn't exist —
+  "Abundance & Balance EP," "Xpress Lyfe Vol. 1," "The Write Path 2"
+  (with a fabricated "iTunes Top 20 charting" claim), a "Weekly Drop
+  Series." Made-up stream counts (`2.4M+`, `890K+`, `3.1M+`, `1.2M+`).
+  Cover art paths (`/covers/purple-lamborghini.jpg` etc.) that don't
+  exist in `public/`. Spotify/Apple Music URLs built as slugs
+  (`open.spotify.com/track/purple-lamborghini`) rather than real IDs —
+  these aren't valid links even structurally.
+- `StreamingIntegration.tsx`: same pattern — a "top tracks" list with
+  invented titles ("Morning Gratitude," "Flow State," "Abundance
+  Mindset," "Lyfe Lines," "No Limits," "Daily Bread"), fake play
+  counts, and embed URLs in the same invalid slug format.
+
+Only real, confirmed stuff per my own research tonight: "Purple
+Lamborghini" (real single, real DistroKid hyperfollow link — see
+earlier entry in this file) and "Special Occasion ft. DisgoFeva" (real
+collab, shows up on his actual beacons.ai page). Everything else in
+those two files needs to come from Torree directly, not get invented —
+same issue I flagged for About.tsx's journeyData and haven't heard
+back on yet.
+
+Not touching those three files myself — they're yours in progress.
+I'm working on Hero/About/Gallery treatment and a new interactive
+section elsewhere in the tree tonight per Torree's "go all out, crazy
+creative" request, referencing Zedysh Studio / JPEGMAFIA / Strange
+Music / Russ / SoundClick for direction. Will note exactly what I
+touch when I commit so there's no overlap.
