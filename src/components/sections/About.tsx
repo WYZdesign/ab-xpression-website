@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { MicIcon, KeysIcon, FaderIcon, MegaphoneIcon, DanceIcon, CameraIcon } from '@/components/ui/icons'
+import { TimelineTunnel } from '@/components/sections/TimelineTunnel'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -21,17 +22,6 @@ const ROLE_ACCENTS: Record<string, { border: string; via: string; viaFaint: stri
   'ab-teal': { border: 'hover:border-ab-teal/50', via: 'via-ab-teal', viaFaint: 'via-ab-teal/5', glow: 'drop-shadow-[0_0_20px_rgba(0,191,166,0.6)]' },
   'ab-purple': { border: 'hover:border-ab-purple/50', via: 'via-ab-purple', viaFaint: 'via-ab-purple/5', glow: 'drop-shadow-[0_0_20px_rgba(107,63,160,0.6)]' },
 }
-
-const journeyData = [
-  { year: '2004', title: 'Started Writing', desc: 'Began writing lyrics at 16, using music as therapy and self-expression' },
-  { year: '2008', title: 'First Studio Session', desc: 'Recorded first tracks, learned production basics, fell in love with engineering' },
-  { year: '2012', title: 'Producer Journey', desc: 'Spent 12+ years mastering production, mixing, and mastering for self and others' },
-  { year: '2016', title: 'Teen Health Expo', desc: 'Performed and spoke at Teen Health Expo, combining music with mental health advocacy' },
-  { year: '2019', title: 'Sanctuary Fashion Week LA', desc: 'Runway model for Sanctuary Fashion Week, merging music with fashion culture' },
-  { year: '2020', title: 'Kennedy Center', desc: 'Performed at Kennedy Center Millennium Stage, Washington DC - acting & music fusion' },
-  { year: '2024', title: 'XpressLyfe Brand Launch', desc: 'Launched XpressLyfe brand - merch, beats, content, motivational speaking' },
-  { year: '2025', title: 'Purple Lamborghini Release', desc: 'Released viral hit "Purple Lamborghini" - millions of streams across platforms' },
-]
 
 const roles = [
   { Icon: MicIcon, title: 'Melodic Rap Artist', desc: '20+ years crafting authentic melodic hip-hop with conscious lyrics', color: 'ab-gold' },
@@ -50,53 +40,11 @@ export function About() {
     if (!section) return
 
     const ctx = gsap.context(() => {
-      // Previously this pinned '.timeline-pin' for a fixed +=3000px of
-      // scroll with pinSpacing:true. That's a known GSAP anti-pattern when
-      // the pinned content also has its own independent per-item
-      // ScrollTriggers (the .timeline-item reveals below): once pinned,
-      // those nested triggers stop tracking real viewport position, so
-      // items past the first screen never cross their start/end lines and
-      // never reveal -- while pinSpacing still reserves the full 3000px in
-      // the document, leaving a multi-screen dead zone of static,
-      // non-advancing content. That's exactly the "weird scrolling" /
-      // "page is stuck" failure mode this file's own comment warned about
-      // for mobile, except it was happening on desktop. Same fix as the
-      // mobile branch already below: no pin, just scrub the progress line
-      // against the timeline's natural (unpinned) scroll distance, on
-      // every viewport.
-      gsap.fromTo('.timeline-progress',
-        { scaleY: 0, transformOrigin: 'top center' },
-        {
-          scaleY: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.timeline-pin',
-            start: 'top 70%',
-            end: 'bottom 70%',
-            scrub: 1,
-          },
-        }
-      )
-
-      // Animate timeline items
-      gsap.utils.toArray('.timeline-item').forEach((item: any, i) => {
-        gsap.fromTo(item,
-          { x: i % 2 === 0 ? -100 : 100, opacity: 0 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 1,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: item,
-              start: 'top 75%',
-              end: 'top 25%',
-              scrub: 1,
-              toggleActions: 'play none none reverse',
-            },
-          }
-        )
-      })
+      // The old flat timeline's scroll-driven progress line and per-item
+      // reveals lived here; that content now renders as the 3D
+      // TimelineTunnel below, which drives its own scroll progress
+      // directly off getBoundingClientRect (see TimelineTunnel.tsx) and
+      // needs no GSAP ScrollTrigger wiring from this component.
 
       // Roles hover effect
       gsap.utils.toArray('.role-card').forEach((card: any) => {
@@ -172,49 +120,10 @@ export function About() {
           </div>
         </ScrollReveal>
 
-        {/* Timeline */}
-        <div className="relative">
-          <div className="timeline-pin relative">
-            {/* Progress line */}
-            <div className="absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2" aria-hidden="true">
-              <div className="timeline-progress h-full bg-gradient-to-b from-ab-gold via-ab-teal to-ab-purple rounded-full" />
-            </div>
-
-            <div className="relative space-y-16">
-              {journeyData.map((item, i) => (
-                <ScrollReveal key={item.year} className="timeline-item">
-                  <div className="relative flex gap-8 md:gap-12">
-                    {/* Year marker */}
-                    <div className="relative flex-shrink-0 w-24 md:w-32 text-right pr-6">
-                      <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-ab-black border-3 border-ab-gold z-10 
-                        md:before:content-[''] md:before:absolute md:before:right-[-8px] md:before:top-1/2 md:before:-translate-y-1/2 md:before:w-3 md:before:h-3 md:before:bg-ab-gold md:before:rounded-full" 
-                        aria-hidden="true"
-                      />
-                      <span className="text-2xl md:text-3xl font-bold text-ab-gold font-mono">{item.year}</span>
-                    </div>
-
-                    {/* Content */}
-                    <div className={`flex-1 ${i % 2 === 0 ? 'md:ml-auto text-right' : ''} relative`}>
-                      <div className={`glass-gold p-6 md:p-8 rounded-2xl ${i % 2 === 0 ? 'md:mr-12' : 'md:ml-12'}`}>
-                        <h4 className="text-lg md:text-xl font-bold text-white mb-2">{item.title}</h4>
-                        <p className="text-ab-white/70 leading-relaxed">{item.desc}</p>
-                      </div>
-                      {/* Connector dot for the desktop alternating-sides layout only --
-                          the inline left offset below assumes that layout, so on mobile
-                          (single column, no alternating sides) it would otherwise land
-                          off to the side of the screen for no reason. */}
-                      <div
-                        className="hidden md:block absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-ab-gold"
-                        style={{ left: i % 2 === 0 ? 'calc(100% + 20px)' : 'calc(-100% - 24px)' }}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Timeline Tunnel: 3D spatial memory palace replacing the old flat
+            card timeline -- same verified milestones (lib/timelineData.ts),
+            new presentation. */}
+        <TimelineTunnel />
 
         {/* CTA */}
         <ScrollReveal delay={0.5} y={30} className="mt-20 text-center">
