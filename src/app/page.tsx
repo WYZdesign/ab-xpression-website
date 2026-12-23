@@ -1,6 +1,7 @@
 import { Navigation } from '@/components/ui/Navigation'
 import { CustomCursor } from '@/components/ui/CustomCursor'
 import { MarqueeBanner } from '@/components/ui/MarqueeBanner'
+import { SectionIndicator } from '@/components/ui/SectionIndicator'
 import { Hero } from '@/components/sections/Hero'
 import { About } from '@/components/sections/About'
 import { Gallery } from '@/components/sections/Gallery'
@@ -18,6 +19,7 @@ export default function HomePage() {
     <>
       <CustomCursor />
       <Navigation />
+      <SectionIndicator />
       <main id="main-content" className="min-h-screen">
         <Hero />
         <MarqueeBanner

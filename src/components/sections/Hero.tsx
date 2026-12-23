@@ -146,12 +146,30 @@ export function Hero() {
   return (
     <section 
       ref={heroRef} 
+      id="hero"
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
       aria-label="Hero section"
     >
       {/* Three.js Background */}
       <div className="absolute inset-0 z-0" aria-hidden="true">
         <ThreeBackground variant="particles" color1="#D4A843" color2="#00BFA6" color3="#6B3FA0" />
+      </div>
+
+      {/* Oversized faded wordmark watermark -- stamped-mixtape-cover energy
+          (SoundClick's giant brush wordmark behind the hero, reinterpreted
+          in AB's own gold/teal palette and condensed sans instead of a
+          script font). Pure decoration: static markup, no state, no risk
+          of a server/client mismatch. */}
+      <div
+        className="absolute inset-0 z-[5] flex items-center justify-center overflow-hidden select-none pointer-events-none"
+        aria-hidden="true"
+      >
+        <span
+          className="font-bold uppercase leading-none whitespace-nowrap bg-clip-text text-transparent bg-gradient-to-b from-ab-white/[0.07] to-transparent"
+          style={{ fontSize: 'min(42vw, 520px)', letterSpacing: '-0.04em', transform: 'rotate(-4deg) translateY(-2%)' }}
+        >
+          XPRESSED
+        </span>
       </div>
 
       {/* Gradient overlay */}

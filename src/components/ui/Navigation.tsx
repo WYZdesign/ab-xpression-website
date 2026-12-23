@@ -20,6 +20,29 @@ export function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
 
+  // JPEGMAFIA-site-inspired live clock in the nav bar. Starts as `null` so
+  // the server and the client's first render both show nothing (a ticking
+  // clock can never match between server and client -- rendering a real
+  // time value on first paint would be an instant hydration mismatch, the
+  // same class of bug fixed in About.tsx/Beats.tsx/Immersive3DWorld.tsx
+  // this session). The real time is filled in a tick after mount, then
+  // updates every second from there.
+  const [clock, setClock] = useState<string | null>(null)
+
+  useEffect(() => {
+    const update = () => {
+      setClock(
+        new Date().toLocaleTimeString('en-US', {
+          timeZone: 'America/Los_Angeles',
+          hour12: false,
+        })
+      )
+    }
+    update()
+    const interval = window.setInterval(update, 1000)
+    return () => window.clearInterval(interval)
+  }, [])
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50)
@@ -81,6 +104,17 @@ export function Navigation() {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
+            {/* Live LA clock -- fixed-width + tabular-nums so the ticking
+                seconds digit never reflows the layout next to it. Empty
+                until the post-mount effect above fills it in (see the
+                hydration-safety note there). */}
+            <div
+              className="hidden lg:flex items-center gap-1.5 font-mono text-xs text-ab-white/40 tracking-wider tabular-nums"
+              aria-hidden="true"
+            >
+              <span className="text-ab-gold/60">LOS ANGELES</span>
+              <span className="w-[4.5rem]">{clock ?? ''}</span>
+            </div>
             <div className="flex items-center gap-6">
               {navLinks.map((link) => (
                 <a
