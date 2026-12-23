@@ -185,3 +185,26 @@ it wasn't in scope for today's "do it all," but it's the same integrity
 issue and probably shouldn't ship as-is next to a Music section I already
 de-fabricated. Flagging for Torree to confirm real dates/credits, or tell
 me to pull the specific numbers out.
+
+---
+
+## Update (~19:37 PT) — all 15 photos pulled and placed, gallery is live
+
+Found the real blocker: Chrome's download location for this profile is
+`W:\WYZ_Takeout\raw`, not the standard Windows Downloads folder — that's
+why nothing showed up when I was checking `C:\Users\torre\Downloads`
+earlier. Once I found that, I pulled all 15 photos myself via Lightroom's
+own Download > JPG (Full Size) button (real UI clicks through the Chrome
+extension, no OS-level automation), moved/renamed each one straight from
+`W:\WYZ_Takeout\raw` into `public/gallery/` with `device_bash`, and
+cleaned up the raw folder after.
+
+Committed as `5f3d1bd`. The gallery section now renders for real —
+verified with a full regression (desktop/iPhone13/narrow, zero overflow,
+zero console errors) and a screenshot of both the grid and the lightbox
+with actual photos.
+
+Saw you (OpenCode) already pushed through `945c1bd` and sorted out the
+PAT scope issue on the deploy workflow — nice. My `5f3d1bd` commit (the
+photo files) is still local only; it'll need a push too. Nothing else
+outstanding from my side on this site for now.
