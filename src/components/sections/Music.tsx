@@ -152,7 +152,7 @@ const platforms: { name: string; Icon: (props: IconProps) => ReturnType<typeof N
   { name: 'SoundCloud', Icon: CloudIcon, color: '#FF5500', url: 'https://soundcloud.com/abxpression' },
   { name: 'YouTube', Icon: YouTubeIcon, color: '#FF0000', url: 'https://youtube.com/@abxpressland' },
   { name: 'BeatStars', Icon: BeatStarsIcon, color: '#D4A843', url: 'https://beatstars.com/abundantbeatzz' },
-  { name: 'DistroKid', Icon: BoxIcon, color: '#00BFA6', url: 'https://distrokid.com/hyperfollow/kiiingabundance' },
+  { name: 'DistroKid', Icon: BoxIcon, color: '#00BFA6', url: 'https://beacons.ai/abxpression' },
 ]
 
 export function Music() {
@@ -268,7 +268,7 @@ export function Music() {
             Four projects deep and counting. Each release is a chapter — melodic hooks, conscious bars,
             and production that hits different.
           </p>
-          <MagneticButton variant="ghost" href="https://distrokid.com/hyperfollow/kiiingabundance" target="_blank" rel="noopener noreferrer">
+          <MagneticButton variant="ghost" href="https://beacons.ai/abxpression" target="_blank" rel="noopener noreferrer">
             View All Releases
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />

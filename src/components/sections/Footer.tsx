@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 const footerLinks = {
   music: [
-    { label: 'All Releases', href: 'https://distrokid.com/hyperfollow/kiiingabundance' },
+    { label: 'All Releases', href: 'https://beacons.ai/abxpression' },
     { label: 'Spotify', href: 'https://open.spotify.com/artist/abxpression' },
     { label: 'Apple Music', href: 'https://music.apple.com/artist/abxpression' },
     { label: 'SoundCloud', href: 'https://soundcloud.com/abxpression' },
@@ -41,10 +41,8 @@ const footerLinks = {
 }
 
 const pressLinks = [
-  { label: 'Press Kit', href: '/press-kit.pdf' },
   { label: 'Bio', href: '#about' },
   { label: 'Photos', href: '#videos' },
-  { label: 'Logos', href: '/logos.zip' },
   { label: 'Contact Press', href: 'mailto:press@abxpression.com' },
 ]
 
@@ -197,9 +195,9 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* Press & Legal */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-          <nav className="footer-column" aria-label="Press">
+        {/* Press */}
+        <div className="mb-12">
+          <nav className="footer-column max-w-xs" aria-label="Press">
             <h4 className="font-bold text-white mb-4">Press Kit</h4>
             <ul className="space-y-3">
               {pressLinks.map((link) => (
@@ -207,15 +205,6 @@ export function Footer() {
                   <a href={link.href} className="text-ab-white/60 hover:text-ab-gold transition-colors text-sm">{link.label}</a>
                 </li>
               ))}
-            </ul>
-          </nav>
-
-          <nav className="footer-column md:col-span-3" aria-label="Legal">
-            <ul className="flex flex-wrap gap-6 text-sm text-ab-white/50">
-              <li><a href="/privacy" className="hover:text-ab-gold transition-colors">Privacy Policy</a></li>
-              <li><a href="/terms" className="hover:text-ab-gold transition-colors">Terms of Service</a></li>
-              <li><a href="/cookies" className="hover:text-ab-gold transition-colors">Cookie Policy</a></li>
-              <li><a href="/accessibility" className="hover:text-ab-gold transition-colors">Accessibility</a></li>
             </ul>
           </nav>
         </div>
