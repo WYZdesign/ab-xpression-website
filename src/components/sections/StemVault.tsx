@@ -100,12 +100,23 @@ export function StemVault() {
     const points = new THREE.Points(geometry, material)
     scene.add(points)
 
+    // One of five page-wide Three.js scenes -- see the matching comment
+    // in TimelineTunnel.tsx. Paused while scrolled off-screen so it isn't
+    // competing for the GPU with whichever scene is actually visible.
+    let isVisible = true
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting },
+      { rootMargin: '200px 0px' }
+    )
+    visibilityObserver.observe(host)
+
     let frame: number
     const animate = () => {
+      frame = requestAnimationFrame(animate)
+      if (!isVisible) return
       points.rotation.y += 0.0007
       points.rotation.x += 0.0002
       renderer.render(scene, camera)
-      frame = requestAnimationFrame(animate)
     }
     animate()
 
@@ -119,6 +130,7 @@ export function StemVault() {
 
     return () => {
       cancelAnimationFrame(frame)
+      visibilityObserver.disconnect()
       window.removeEventListener('resize', onResize)
       geometry.dispose()
       material.dispose()

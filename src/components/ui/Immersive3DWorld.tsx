@@ -367,12 +367,23 @@ export function Immersive3DWorld({
     window.addEventListener('mousemove', handleMouseMove)
     window.addEventListener('click', handleClick)
 
+    // One of six page-wide Three.js scenes -- see the matching comment
+    // in TimelineTunnel.tsx. Paused while scrolled off-screen so it isn't
+    // competing for the GPU with whichever scene is actually visible.
+    let isVisible = true
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting },
+      { rootMargin: '200px 0px' }
+    )
+    visibilityObserver.observe(container)
+
     // Animation loop
     const clock = new THREE.Clock()
     let animationId: number
 
     const animate = () => {
       animationId = requestAnimationFrame(animate)
+      if (!isVisible) return
       const elapsed = clock.getElapsedTime()
       const delta = clock.getDelta()
 
@@ -471,7 +482,8 @@ export function Immersive3DWorld({
       window.removeEventListener('click', handleClick)
       window.removeEventListener('resize', handleResize)
       cancelAnimationFrame(animationId)
-      
+      visibilityObserver.disconnect()
+
       // Cleanup
       particles.geometry.dispose()
       particleMaterial.dispose()

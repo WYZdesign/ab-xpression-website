@@ -58,9 +58,22 @@ export function PhilosophyParticles({ equilibrium, growth, className }: Philosop
     const gold = makeSystem(0xd4a843, -1)
     const teal = makeSystem(0x00bfa6, 1)
 
+    // One of several page-wide Three.js scenes -- see the matching
+    // comment in TimelineTunnel.tsx. This one is especially worth
+    // pausing off-screen: 1800 particles get per-particle buffer-attribute
+    // get/set calls every frame, not just a cheap renderer.render().
+    let isVisible = true
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting },
+      { rootMargin: '200px 0px' }
+    )
+    visibilityObserver.observe(host)
+
     let frame: number
     let t = 0
     const animate = () => {
+      frame = requestAnimationFrame(animate)
+      if (!isVisible) return
       t += 0.01
       const { equilibrium: eq, growth: g } = stateRef.current
       // eq: 0 = pure abundance (gold dominant, pulled apart), 100 = pure
@@ -86,7 +99,6 @@ export function PhilosophyParticles({ equilibrium, growth, className }: Philosop
       }
 
       renderer.render(scene, camera)
-      frame = requestAnimationFrame(animate)
     }
     animate()
 
@@ -99,6 +111,7 @@ export function PhilosophyParticles({ equilibrium, growth, className }: Philosop
 
     return () => {
       cancelAnimationFrame(frame)
+      visibilityObserver.disconnect()
       window.removeEventListener('resize', onResize)
       gold.geometry.dispose()
       teal.geometry.dispose()

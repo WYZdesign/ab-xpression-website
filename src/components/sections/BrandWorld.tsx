@@ -97,9 +97,23 @@ export function BrandWorld() {
     controller.moveTo(saved.x, saved.z)
     controller.player.position.set(saved.x, 0.5, saved.z)
 
+    // One of five page-wide Three.js scenes -- see the matching comment
+    // in TimelineTunnel.tsx. Paused while scrolled off-screen so it isn't
+    // competing for the GPU with whichever scene is actually visible;
+    // the player's target position is click/keyboard-driven rather than
+    // polled, so pausing the lerp mid-ease and resuming later is safe.
+    let isVisible = true
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting },
+      { rootMargin: '200px 0px' }
+    )
+    visibilityObserver.observe(host)
+
     let frame: number
     let lastSave = 0
     const animate = (now: number) => {
+      frame = requestAnimationFrame(animate)
+      if (!isVisible) return
       controller.update()
       if (now - lastSave > 1000) {
         lastSave = now
@@ -107,7 +121,6 @@ export function BrandWorld() {
         saveWorldPosition({ x: controller.player.position.x, z: controller.player.position.z, block })
       }
       renderer.render(scene, camera)
-      frame = requestAnimationFrame(animate)
     }
     frame = requestAnimationFrame(animate)
 
@@ -120,6 +133,7 @@ export function BrandWorld() {
 
     return () => {
       cancelAnimationFrame(frame)
+      visibilityObserver.disconnect()
       window.removeEventListener('resize', onResize)
       controller.dispose()
       ground.geometry.dispose()

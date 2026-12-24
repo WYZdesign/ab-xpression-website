@@ -70,10 +70,37 @@ export function LyricVisualizer() {
     let groups = lines.map((line: LyricLine, i: number) => buildLyricSegment(line, i, -(i + 1) * SEGMENT_SPACING))
     groups.forEach((g) => { g.scale.setScalar(0); scene.add(g) })
 
-    let progress = 0
+    // One of five page-wide Three.js scenes -- see the matching comment
+    // in TimelineTunnel.tsx. Paused while scrolled off-screen so it isn't
+    // competing for the GPU with whichever scene is actually visible.
+    let isVisible = true
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting },
+      { rootMargin: '200px 0px' }
+    )
+    visibilityObserver.observe(host)
+
+    // Scroll progress used to be recomputed in its own native 'scroll'
+    // listener, which forces a synchronous layout read
+    // (getBoundingClientRect) on every single scroll event -- see the
+    // matching comment in TimelineTunnel.tsx. Folded into the per-frame
+    // loop below instead, so there's exactly one layout read per
+    // rendered frame rather than one per raw scroll event.
+    let lastActiveLine = -1
     let frame: number
     const clock = new THREE.Clock()
     const animate = () => {
+      frame = requestAnimationFrame(animate)
+      if (!isVisible) return
+      const rect = wrapper.getBoundingClientRect()
+      const scrollable = wrapper.offsetHeight - window.innerHeight
+      const scrolled = Math.min(Math.max(-rect.top, 0), scrollable)
+      const progress = scrollable > 0 ? scrolled / scrollable : 0
+      const idx = Math.min(lines.length - 1, Math.floor(progress * lines.length))
+      if (idx !== lastActiveLine) {
+        lastActiveLine = idx
+        setActiveLine(idx)
+      }
       const elapsed = clock.getElapsedTime()
       const revealedCount = progress * groups.length
       groups.forEach((g, i) => {
@@ -85,20 +112,8 @@ export function LyricVisualizer() {
       })
       camera.position.z = 8 - progress * (groups.length + 1) * SEGMENT_SPACING
       renderer.render(scene, camera)
-      frame = requestAnimationFrame(animate)
     }
     animate()
-
-    const onScroll = () => {
-      const rect = wrapper.getBoundingClientRect()
-      const scrollable = wrapper.offsetHeight - window.innerHeight
-      const scrolled = Math.min(Math.max(-rect.top, 0), scrollable)
-      progress = scrollable > 0 ? scrolled / scrollable : 0
-      const idx = Math.min(lines.length - 1, Math.floor(progress * lines.length))
-      setActiveLine(idx)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
 
     const onResize = () => {
       camera.aspect = host.clientWidth / host.clientHeight
@@ -109,7 +124,7 @@ export function LyricVisualizer() {
 
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
+      visibilityObserver.disconnect()
       window.removeEventListener('resize', onResize)
       groups.forEach((g) => {
         g.traverse((obj) => {
