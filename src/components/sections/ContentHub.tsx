@@ -20,7 +20,7 @@ const contentDrops = [
     title: 'Purple Lamborghini',
     type: 'Single',
     color: 'from-purple-900 via-pink-700 to-red-900',
-    links: { spotify: 'https://open.spotify.com/track/purple-lamborghini', soundcloud: 'https://soundcloud.com/abxpression/purple-lamborghini' },
+    links: { spotify: 'https://open.spotify.com/album/1OAbzTtrpfYyYao80Go9h7', soundcloud: 'https://soundcloud.com/user-497001632' },
     description: 'Heavy 808s, melodic hook, anthem energy.',
   },
   {
@@ -28,7 +28,7 @@ const contentDrops = [
     title: 'Special Occasion ft. DisgoFeva',
     type: 'Single',
     color: 'from-amber-800 via-amber-600 to-orange-800',
-    links: { spotify: 'https://open.spotify.com/track/special-occasion', soundcloud: 'https://soundcloud.com/abxpression/special-occasion' },
+    links: { spotify: 'https://open.spotify.com/track/19fgvyjawsIcHQYrHcebkY', soundcloud: 'https://soundcloud.com/user-497001632' },
     description: 'Smooth collab with DisgoFeva. Melodic trap vibes, late-night drive energy.',
   },
 ]

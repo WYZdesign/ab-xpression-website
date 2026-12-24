@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Space_Grotesk } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
+import { SITE_URL, VERIFIED_LINKS } from '@/lib/site'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   // relative URL in openGraph/twitter images below -- meaning every link
   // preview (iMessage, Twitter/X, Discord, Facebook) would point at a
   // localhost image and show nothing. Next's own build flagged this.
-  metadataBase: new URL('https://abxpression.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'AB Xpression | Melodic Rap Artist • Producer • Engineer',
     template: '%s | AB Xpression',
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://abxpression.com',
+    url: SITE_URL,
     siteName: 'AB Xpression',
     title: 'AB Xpression | Melodic Rap Artist • Producer • Engineer',
     description: 'Los Angeles based Melodic Rap Artist, Producer & Engineer with 20+ years experience. XpressLyfe Brand.',
@@ -51,9 +52,6 @@ export const metadata: Metadata = {
     description: 'Los Angeles based Melodic Rap Artist, Producer & Engineer. XpressLyfe Brand.',
     images: ['/og-image.png'],
     creator: '@abxpression',
-  },
-  verification: {
-    google: 'google-site-verification-code',
   },
 }
 
@@ -79,6 +77,33 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://beacons.ai" />
       </head>
       <body className="antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'MusicGroup',
+              name: 'AB Xpression',
+              alternateName: ['ABXpression', 'AB TheArtist'],
+              url: SITE_URL,
+              image: `${SITE_URL}/og-image.png`,
+              genre: ['Hip-Hop/Rap', 'Melodic Rap'],
+              description:
+                'Los Angeles based Melodic Rap Artist, Producer & Engineer. XpressLyfe Brand. Abundance & Balance Xpressed.',
+              sameAs: [
+                VERIFIED_LINKS.spotifyArtist,
+                VERIFIED_LINKS.appleArtist,
+                VERIFIED_LINKS.youtube,
+                VERIFIED_LINKS.instagram,
+                VERIFIED_LINKS.tiktok,
+                VERIFIED_LINKS.threads,
+                VERIFIED_LINKS.soundcloud,
+                VERIFIED_LINKS.beatstars,
+                VERIFIED_LINKS.beacons,
+              ],
+            }),
+          }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>

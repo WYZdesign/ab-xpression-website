@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { gsap } from 'gsap'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { MenuIcon, XMarkIcon, PlayBadgeIcon } from '@/components/ui/icons'
@@ -95,12 +96,12 @@ export function Navigation() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <a href="/" className="flex items-baseline gap-2" aria-label="AB Xpression - Home">
+          <Link href="/" className="flex items-baseline gap-2" aria-label="AB Xpression - Home">
             <span className="text-xl md:text-2xl font-bold bg-gradient-to-r from-ab-gold via-ab-teal to-ab-purple bg-clip-text text-transparent">
               AB XPRESSION
             </span>
             <span className="text-xs font-medium text-ab-gold tracking-widest uppercase hidden md:inline">XpressLyfe</span>
-          </a>
+          </Link>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">

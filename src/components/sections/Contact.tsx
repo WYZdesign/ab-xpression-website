@@ -19,42 +19,49 @@ const CONTACT_ACCENTS: Record<string, { viaFaint: string; via: string }> = {
   'ab-purple': { viaFaint: 'via-ab-purple/5', via: 'via-ab-purple' },
 }
 
+// Only one inbox is confirmed for the artist: abxpressionworkmusic@gmail.com
+// (given by Torree). The old booking@/beats@/press@abxpression.com addresses
+// lived on a domain that doesn't exist yet (NXDOMAIN), so every card points
+// at the real inbox with a category-specific subject line instead.
+const CONTACT_EMAIL = 'abxpressionworkmusic@gmail.com'
+const mailto = (subject: string) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
+
 const contactMethods = [
   {
     id: 'booking',
     title: 'Booking & Features',
     desc: 'Verses, hooks, live performances, speaking engagements',
     Icon: MicIcon,
-    email: 'booking@abxpression.com',
+    email: CONTACT_EMAIL,
     color: 'ab-gold',
-    href: 'mailto:booking@abxpression.com',
+    href: mailto('Booking & Features'),
   },
   {
     id: 'production',
     title: 'Production & Beats',
     desc: 'Custom beats, mixing, mastering, stem delivery',
     Icon: KeysIcon,
-    email: 'beats@abxpression.com',
+    email: CONTACT_EMAIL,
     color: 'ab-teal',
-    href: 'mailto:beats@abxpression.com',
+    href: mailto('Production & Beats'),
   },
   {
     id: 'press',
     title: 'Press & Media',
     desc: 'Interviews, features, press kit, media inquiries',
     Icon: NewspaperIcon,
-    email: 'press@abxpression.com',
+    email: CONTACT_EMAIL,
     color: 'ab-purple',
-    href: 'mailto:press@abxpression.com',
+    href: mailto('Press & Media'),
   },
   {
     id: 'general',
     title: 'General Inquiries',
     desc: 'Collabs, sync licensing, brand partnerships, other',
     Icon: EnvelopeIcon,
-    email: 'abxpressionworkmusic@gmail.com',
+    email: CONTACT_EMAIL,
     color: 'ab-gold',
-    href: 'mailto:abxpressionworkmusic@gmail.com',
+    href: mailto('General Inquiry'),
   },
 ]
 
@@ -64,13 +71,16 @@ const socialLinks = [
   { name: 'TikTok', Icon: TikTokIcon, url: 'https://tiktok.com/@ab_theartist', color: 'from-pink-600 via-purple-600 to-blue-600' },
   { name: 'Threads', Icon: ThreadsIcon, url: 'https://www.threads.com/@abxpression', color: 'from-slate-700 to-slate-900' },
   { name: 'BeatStars', Icon: BeatStarsIcon, url: 'https://beatstars.com/abundantbeatzz', color: 'from-yellow-600 to-amber-700' },
-  { name: 'Spotify', Icon: SpotifyIcon, url: 'https://open.spotify.com/artist/abxpression', color: 'from-green-600 to-green-700' },
+  { name: 'Spotify', Icon: SpotifyIcon, url: 'https://open.spotify.com/artist/3IGPq1TjPEeX6kSy3xYykc', color: 'from-green-600 to-green-700' },
 ]
 
 export function Contact() {
   const sectionRef = useRef<HTMLElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const [formState, setFormState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [formError, setFormError] = useState<string | null>(null)
+  const [newsletterEmail, setNewsletterEmail] = useState('')
+  const [newsletterState, setNewsletterState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -156,17 +166,50 @@ export function Contact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setFormState('submitting')
-    
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    
-    // In production, send to Formspree, Netlify Forms, or custom API
-    // const response = await fetch('/api/contact', { method: 'POST', body: JSON.stringify(formData) })
-    
-    setFormState('success')
-    setFormData({ name: '', email: '', subject: 'booking', message: '' })
-    
-    setTimeout(() => setFormState('idle'), 5000)
+    setFormError(null)
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, kind: 'contact' }),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok || !result.ok) {
+        setFormError(result.error || 'Something went wrong. Please email abxpressionworkmusic@gmail.com directly.')
+        setFormState('error')
+        return
+      }
+      setFormState('success')
+      setFormData({ name: '', email: '', subject: 'booking', message: '' })
+      setTimeout(() => setFormState('idle'), 5000)
+    } catch {
+      setFormError('Network error. Please email abxpressionworkmusic@gmail.com directly.')
+      setFormState('error')
+    }
+  }
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newsletterEmail.trim()) return
+    setNewsletterState('submitting')
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail.trim(), kind: 'newsletter' }),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok || !result.ok) {
+        setNewsletterState('error')
+        return
+      }
+      setNewsletterState('success')
+      setNewsletterEmail('')
+      setTimeout(() => setNewsletterState('idle'), 5000)
+    } catch {
+      setNewsletterState('error')
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -338,6 +381,15 @@ export function Contact() {
                   </div>
                 )}
               </div>
+              {formState === 'error' && formError && (
+                <div role="alert" className="mt-4 flex items-start gap-2 text-sm text-red-400">
+                  <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                  <span>
+                    {formError}{' '}
+                    <a href="mailto:abxpressionworkmusic@gmail.com" className="underline hover:text-ab-gold transition-colors">abxpressionworkmusic@gmail.com</a>
+                  </span>
+                </div>
+              )}
             </form>
           </ScrollReveal>
 
@@ -372,17 +424,30 @@ export function Contact() {
               <div className="mt-8 pt-8 border-t border-ab-white/10 glass-gold rounded-2xl p-6">
                 <h4 className="text-lg font-bold text-white mb-2">Stay Updated</h4>
                 <p className="text-ab-white/60 text-sm mb-4">New music, beats, merch drops, and exclusive content. No spam.</p>
-                <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
+                <form className="flex gap-2" onSubmit={handleNewsletterSubmit}>
                   <input
                     type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="your@email.com"
                     className="flex-1 px-4 py-3 bg-ab-dark-gray border border-ab-white/10 rounded-xl text-white placeholder-ab-white/30 focus:outline-none focus:ring-2 focus:ring-ab-gold focus:border-transparent"
                     aria-label="Email for newsletter"
+                    disabled={newsletterState === 'submitting'}
                   />
-                  <MagneticButton type="submit" variant="gold" size="md" aria-label="Subscribe to newsletter">
+                  <MagneticButton type="submit" variant="gold" size="md" aria-label="Subscribe to newsletter" disabled={newsletterState === 'submitting'}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                   </MagneticButton>
                 </form>
+                {newsletterState === 'success' && (
+                  <p className="mt-2 text-sm text-ab-teal">You're on the list.</p>
+                )}
+                {newsletterState === 'error' && (
+                  <p role="alert" className="mt-2 text-sm text-red-400">
+                    Couldn't subscribe. Email{' '}
+                    <a href="mailto:abxpressionworkmusic@gmail.com" className="underline hover:text-ab-gold transition-colors">abxpressionworkmusic@gmail.com</a>
+                  </p>
+                )}
               </div>
             </div>
           </ScrollReveal>

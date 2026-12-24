@@ -74,7 +74,7 @@ const defaultHotspots: Hotspot[] = [
     title: 'YouTube - New Videos Weekly',
     description: 'Music videos, behind-the-scenes, motivation',
     type: 'video',
-    action: () => window.open('https://youtube.com/@abxpression', '_blank'),
+    action: () => window.open('https://youtube.com/@abxpressland', '_blank'),
     icon: <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 7.592 0 12 0 12s0 4.408.502 5.814a3.016 3.016 0 0 0 2.122 2.136C4.495 20.455 12 20.455 12 20.455s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 16.408 24 12 24 12s0-4.408-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>,
     color: '#EF4444',
     pulse: false

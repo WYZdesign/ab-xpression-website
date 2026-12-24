@@ -12,10 +12,10 @@ gsap.registerPlugin(ScrollTrigger)
 const footerLinks = {
   music: [
     { label: 'All Releases', href: 'https://beacons.ai/abxpression' },
-    { label: 'Spotify', href: 'https://open.spotify.com/artist/abxpression' },
-    { label: 'Apple Music', href: 'https://music.apple.com/artist/abxpression' },
-    { label: 'SoundCloud', href: 'https://soundcloud.com/abxpression' },
-    { label: 'YouTube Music', href: 'https://music.youtube.com/channel/abxpression' },
+    { label: 'Spotify', href: 'https://open.spotify.com/artist/3IGPq1TjPEeX6kSy3xYykc' },
+    { label: 'Apple Music', href: 'https://music.apple.com/us/artist/abxpression/1789775011' },
+    { label: 'SoundCloud', href: 'https://soundcloud.com/user-497001632' },
+    { label: 'YouTube', href: 'https://youtube.com/@abxpressland' },
   ],
   beats: [
     { label: 'Beat Store', href: 'https://beatstars.com/abundantbeatzz' },
@@ -43,7 +43,7 @@ const footerLinks = {
 const pressLinks = [
   { label: 'Bio', href: '#about' },
   { label: 'Photos', href: '#videos' },
-  { label: 'Contact Press', href: 'mailto:press@abxpression.com' },
+  { label: 'Contact Press', href: 'mailto:abxpressionworkmusic@gmail.com?subject=Press%20%26%20Media' },
 ]
 
 export function Footer() {

@@ -33,7 +33,7 @@ const quickLaunch = [
 const dockApps: { label: string; href: string; icon: React.ReactNode }[] = [
   {
     label: 'Spotify',
-    href: 'https://open.spotify.com/artist/abxpression',
+    href: 'https://open.spotify.com/artist/3IGPq1TjPEeX6kSy3xYykc',
     icon: (
       <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.3a.624.624 0 01-.86.21c-2.36-1.44-5.33-1.77-8.83-.97a.625.625 0 11-.28-1.22c3.83-.88 7.12-.5 9.76 1.12.3.19.39.58.21.86zm1.22-2.72a.78.78 0 01-1.07.26c-2.7-1.66-6.82-2.14-10.02-1.17a.78.78 0 11-.45-1.5c3.65-1.1 8.19-.57 11.28 1.33.37.23.48.72.26 1.08zm.11-2.84C14.98 9 8.9 8.8 5.44 9.84a.936.936 0 11-.54-1.79c3.98-1.2 10.59-.97 14.77 1.5a.936.936 0 01-.95 1.61z"/>
@@ -42,7 +42,7 @@ const dockApps: { label: string; href: string; icon: React.ReactNode }[] = [
   },
   {
     label: 'SoundCloud',
-    href: 'https://soundcloud.com/abxpression',
+    href: 'https://soundcloud.com/user-497001632',
     icon: (
       <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
         <path d="M1.5 15.5c0 .28.22.5.5.5s.5-.22.5-.5v-3c0-.28-.22-.5-.5-.5s-.5.22-.5.5v3zm2 1.3c0 .3.23.53.5.53s.5-.23.5-.53v-5.6c0-.3-.23-.53-.5-.53s-.5.23-.5.53v5.6zm2 .3c0 .33.25.58.55.58s.55-.25.55-.58V9.9c0-.33-.25-.58-.55-.58s-.55.25-.55.58v7.2zm2.2.15c0 .35.27.63.6.63s.6-.28.6-.63V7.5c0-.35-.27-.63-.6-.63s-.6.28-.6.63v9.75zm2.3-.03c0 .36.3.65.65.65s.65-.29.65-.65V6.2c0-.36-.3-.65-.65-.65s-.65.29-.65.65v10.72zm2.4.03c.36 0 .66-.3.66-.67V5.2c1-.6 2.2-.95 3.48-.95 3.6 0 6.54 2.84 6.76 6.4h.4c1.75 0 3.16 1.42 3.16 3.17s-1.41 3.17-3.16 3.17H12.4c-.36 0-.65-.3-.65-.67V17z"/>

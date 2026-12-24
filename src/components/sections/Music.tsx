@@ -26,9 +26,9 @@ const albums = [
     color: 'from-purple-900 via-purple-700 to-teal-900',
     accent: 'ab-purple',
     links: {
-      spotify: 'https://open.spotify.com/track/purple-lamborghini',
-      apple: 'https://music.apple.com/album/purple-lamborghini',
-      soundcloud: 'https://soundcloud.com/abxpression/purple-lamborghini',
+      spotify: 'https://open.spotify.com/album/1OAbzTtrpfYyYao80Go9h7',
+      apple: 'https://music.apple.com/us/artist/abxpression/1789775011',
+      soundcloud: 'https://soundcloud.com/user-497001632',
     },
     tracks: ['Purple Lamborghini (Main)', 'Purple Lamborghini (Instrumental)', 'Purple Lamborghini (Acapella)'],
   },
@@ -40,9 +40,9 @@ const albums = [
     color: 'from-gold-900 via-amber-700 to-orange-900',
     accent: 'ab-gold',
     links: {
-      spotify: 'https://open.spotify.com/track/special-occasion',
-      apple: 'https://music.apple.com/album/special-occasion',
-      soundcloud: 'https://soundcloud.com/abxpression/special-occasion',
+      spotify: 'https://open.spotify.com/track/19fgvyjawsIcHQYrHcebkY',
+      apple: 'https://music.apple.com/us/album/special-occasion-feat-abxpression/1789775000?i=1789775010',
+      soundcloud: 'https://soundcloud.com/user-497001632',
     },
     tracks: ['Special Occasion (ft. DisgoFeva)', 'Special Occasion (Instrumental)'],
   },
@@ -116,11 +116,11 @@ function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: 
 }
 
 const platforms: { name: string; Icon: (props: IconProps) => ReturnType<typeof NoteIcon>; color: string; url: string }[] = [
-  { name: 'Spotify', Icon: SpotifyIcon, color: '#1DB954', url: 'https://open.spotify.com/artist/abxpression' },
-  { name: 'Apple Music', Icon: AppleMusicIcon, color: '#FA233B', url: 'https://music.apple.com/artist/abxpression' },
-  { name: 'SoundCloud', Icon: CloudIcon, color: '#FF5500', url: 'https://soundcloud.com/abxpression' },
+  { name: 'Spotify', Icon: SpotifyIcon, color: '#1DB954', url: 'https://open.spotify.com/artist/3IGPq1TjPEeX6kSy3xYykc' },
+  { name: 'Apple Music', Icon: AppleMusicIcon, color: '#FA233B', url: 'https://music.apple.com/us/artist/abxpression/1789775011' },
+  { name: 'SoundCloud', Icon: CloudIcon, color: '#FF5500', url: 'https://soundcloud.com/user-497001632' },
   { name: 'YouTube', Icon: YouTubeIcon, color: '#FF0000', url: 'https://youtube.com/@abxpressland' },
-  { name: 'BeatStars', Icon: BeatStarsIcon, color: '#D4A843', url: 'https://beatstars.com/abundantbeatzz' },
+  { name: 'BeatStars', Icon: BeatStarsIcon, color: '#D4A843', url: 'https://www.beatstars.com/abundantbeatzz' },
   { name: 'DistroKid', Icon: BoxIcon, color: '#00BFA6', url: 'https://beacons.ai/abxpression' },
 ]
 
@@ -274,7 +274,7 @@ export function Music() {
                 <MagneticButton
                   size="xl"
                   variant="gold"
-                  href="https://open.spotify.com/track/purple-lamborghini"
+                  href="https://open.spotify.com/track/6zA6MqolzXyFclhF1qJri8"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Play Purple Lamborghini on Spotify"
@@ -290,9 +290,9 @@ export function Music() {
               
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {[
-                  { name: 'Spotify', url: 'https://open.spotify.com/track/purple-lamborghini' },
-                  { name: 'Apple Music', url: 'https://music.apple.com/album/purple-lamborghini' },
-                  { name: 'SoundCloud', url: 'https://soundcloud.com/abxpression/purple-lamborghini' },
+                  { name: 'Spotify', url: 'https://open.spotify.com/album/1OAbzTtrpfYyYao80Go9h7' },
+                  { name: 'Apple Music', url: 'https://music.apple.com/us/artist/abxpression/1789775011' },
+                  { name: 'SoundCloud', url: 'https://soundcloud.com/user-497001632' },
                 ].map((link) => (
                   <MagneticButton 
                     key={link.name}
