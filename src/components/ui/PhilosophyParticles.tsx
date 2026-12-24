@@ -109,7 +109,6 @@ export function PhilosophyParticles({ equilibrium, growth, className }: Philosop
     }
     // Scene is created once; equilibrium/growth are read live via stateRef
     // each frame so changing them doesn't tear down and rebuild the scene.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return <div ref={hostRef} className={className} aria-hidden="true" />

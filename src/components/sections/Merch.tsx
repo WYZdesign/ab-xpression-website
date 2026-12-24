@@ -1,12 +1,13 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState, useCallback } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { HoodieIcon, TeeIcon, CapIcon, BeanieIcon, PosterIcon, type IconProps } from '@/components/ui/icons'
 import { useTilt } from '@/hooks/useTilt'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { clsx } from 'clsx'
 
 function MerchItemIcon({ id, ...props }: IconProps & { id: string }) {
@@ -140,6 +141,16 @@ export function Merch() {
   const sectionRef = useRef<HTMLElement>(null)
   const [activeItem, setActiveItem] = useState<typeof merchItems[0] | null>(null)
   const [currentImage, setCurrentImage] = useState(0)
+  const merchModalRef = useRef<HTMLDivElement>(null)
+  const closeMerchModal = useCallback(() => setActiveItem(null), [])
+  useFocusTrap(merchModalRef, activeItem !== null, closeMerchModal)
+
+  useEffect(() => {
+    if (!activeItem) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prevOverflow }
+  }, [activeItem])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -238,20 +249,22 @@ export function Merch() {
 
       {/* Merch Modal */}
       {activeItem && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
+        <div
+          ref={merchModalRef}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm focus:outline-none"
           role="dialog"
           aria-modal="true"
           aria-labelledby="merch-title"
-          onClick={() => setActiveItem(null)}
+          tabIndex={-1}
+          onClick={closeMerchModal}
         >
-          <div 
+          <div
             className="relative glass-gold rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               className="absolute top-4 right-4 w-10 h-10 rounded-full glass-gold flex items-center justify-center text-white hover:text-ab-gold transition-colors"
-              onClick={() => setActiveItem(null)}
+              onClick={closeMerchModal}
               aria-label="Close product details"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>

@@ -57,7 +57,6 @@ export function useAudioReactive() {
   }, [])
 
   useEffect(() => {
-    const analyser = analyserRef.current
     const bufferLength = 128
     const freqData = new Uint8Array(bufferLength)
 

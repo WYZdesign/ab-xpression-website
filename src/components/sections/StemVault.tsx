@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { vaultChambers, StemFile } from '@/lib/vaultState'
 import { LockMechanism } from '@/components/ui/LockMechanism'
 import { StemCapsule } from '@/components/ui/StemCapsule'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { loadGardenState } from '@/lib/gardenState'
 
 /**
@@ -35,6 +36,9 @@ export function StemVault() {
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set())
   const [openChamber, setOpenChamber] = useState<string | null>(null)
   const [previewStem, setPreviewStem] = useState<StemFile | null>(null)
+  const previewDialogRef = useRef<HTMLDivElement>(null)
+  const closePreview = useCallback(() => setPreviewStem(null), [])
+  useFocusTrap(previewDialogRef, previewStem !== null, closePreview)
   const [spinAllCount, setSpinAllCount] = useState(0)
   const [gardenUnlockedStems, setGardenUnlockedStems] = useState(false)
 
@@ -191,10 +195,13 @@ export function StemVault() {
 
         {previewStem && (
           <div
+            ref={previewDialogRef}
             role="dialog"
+            aria-modal="true"
             aria-label={`${previewStem.label} stem preview`}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-6"
-            onClick={() => setPreviewStem(null)}
+            tabIndex={-1}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-6 focus:outline-none"
+            onClick={closePreview}
           >
             <div className="glass-gold rounded-3xl p-8 max-w-sm w-full text-center" onClick={(e) => e.stopPropagation()}>
               <p className="font-mono text-xs uppercase tracking-wider text-ab-gold mb-2">Stem Preview</p>
@@ -204,7 +211,7 @@ export function StemVault() {
               </p>
               <button
                 type="button"
-                onClick={() => setPreviewStem(null)}
+                onClick={closePreview}
                 aria-label="Close stem preview"
                 className="text-ab-white/60 hover:text-white text-sm"
               >

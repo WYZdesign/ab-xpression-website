@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 export interface GalleryImage {
   src: string
@@ -18,13 +19,19 @@ interface GalleryGridProps {
 
 export function GalleryGrid({ images }: GalleryGridProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   const close = useCallback(() => setActiveIndex(null), [])
+  // Handles Escape-to-close, Tab focus trapping, initial focus, and
+  // focus restore on close -- shared with the Music album modal and
+  // Stem Vault preview dialog (see useFocusTrap.ts).
+  useFocusTrap(dialogRef, activeIndex !== null, close)
 
   useEffect(() => {
     if (activeIndex === null) return
+    // Escape is handled by useFocusTrap above; this listener only covers
+    // the arrow-key image navigation, which is specific to this lightbox.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
       if (e.key === 'ArrowRight') setActiveIndex((i) => (i === null ? i : (i + 1) % images.length))
       if (e.key === 'ArrowLeft') setActiveIndex((i) => (i === null ? i : (i - 1 + images.length) % images.length))
     }
@@ -84,10 +91,12 @@ export function GalleryGrid({ images }: GalleryGridProps) {
           // sibling context with a higher base. Escaping to <body> avoids
           // that trap entirely.
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-ab-black/95 backdrop-blur-sm p-4 md:p-10"
+            ref={dialogRef}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-ab-black/95 backdrop-blur-sm p-4 md:p-10 focus:outline-none"
             role="dialog"
             aria-modal="true"
             aria-label="Photo viewer"
+            tabIndex={-1}
             onClick={close}
           >
             <button

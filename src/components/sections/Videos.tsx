@@ -1,11 +1,12 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState, useCallback } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { YouTubeIcon, CameraIcon, PlayBadgeIcon } from '@/components/ui/icons'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -75,6 +76,16 @@ export function Videos() {
   const sectionRef = useRef<HTMLElement>(null)
   const [activeVideo, setActiveVideo] = useState<typeof videos[0] | null>(null)
   const [activeTab, setActiveTab] = useState<'youtube' | 'reels'>('youtube')
+  const videoModalRef = useRef<HTMLDivElement>(null)
+  const closeVideoModal = useCallback(() => setActiveVideo(null), [])
+  useFocusTrap(videoModalRef, activeVideo !== null, closeVideoModal)
+
+  useEffect(() => {
+    if (!activeVideo) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prevOverflow }
+  }, [activeVideo])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -303,12 +314,14 @@ export function Videos() {
 
       {/* Video Modal */}
       {activeVideo && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-sm"
+        <div
+          ref={videoModalRef}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-sm focus:outline-none"
           role="dialog"
           aria-modal="true"
           aria-labelledby="video-title"
-          onClick={() => setActiveVideo(null)}
+          tabIndex={-1}
+          onClick={closeVideoModal}
         >
           <div 
             className="relative glass-gold rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden"
@@ -316,7 +329,7 @@ export function Videos() {
           >
             <button
               className="absolute top-4 right-4 w-10 h-10 rounded-full glass-gold flex items-center justify-center text-white hover:text-ab-gold transition-colors z-10"
-              onClick={() => setActiveVideo(null)}
+              onClick={closeVideoModal}
               aria-label="Close video"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>

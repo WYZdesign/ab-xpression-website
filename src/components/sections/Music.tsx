@@ -1,12 +1,13 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState, useCallback } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { NoteIcon, CloudIcon, BoxIcon, SpotifyIcon, AppleMusicIcon, YouTubeIcon, BeatStarsIcon, PlayBadgeIcon, type IconProps } from '@/components/ui/icons'
 import { useTilt } from '@/hooks/useTilt'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -127,6 +128,19 @@ const platforms: { name: string; Icon: (props: IconProps) => ReturnType<typeof N
 export function Music() {
   const sectionRef = useRef<HTMLElement>(null)
   const [activeAlbum, setActiveAlbum] = useState<typeof albums[0] | null>(null)
+  const albumModalRef = useRef<HTMLDivElement>(null)
+  const closeAlbumModal = useCallback(() => setActiveAlbum(null), [])
+  // This modal previously had no Escape handling, no focus trap, and no
+  // scroll lock at all -- found during the post-build visual/interactive
+  // audit. Shared with the Gallery lightbox and Stem Vault preview.
+  useFocusTrap(albumModalRef, activeAlbum !== null, closeAlbumModal)
+
+  useEffect(() => {
+    if (!activeAlbum) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prevOverflow }
+  }, [activeAlbum])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -314,20 +328,22 @@ export function Music() {
 
       {/* Album Modal */}
       {activeAlbum && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
+        <div
+          ref={albumModalRef}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm focus:outline-none"
           role="dialog"
           aria-modal="true"
           aria-labelledby="album-title"
-          onClick={() => setActiveAlbum(null)}
+          tabIndex={-1}
+          onClick={closeAlbumModal}
         >
-          <div 
+          <div
             className="relative glass-gold rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               className="absolute top-4 right-4 w-10 h-10 rounded-full glass-gold flex items-center justify-center text-white hover:text-ab-gold transition-colors"
-              onClick={() => setActiveAlbum(null)}
+              onClick={closeAlbumModal}
               aria-label="Close album details"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
