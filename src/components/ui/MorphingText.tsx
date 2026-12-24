@@ -60,6 +60,17 @@ export function MorphingText({
     canvas.width = width * dpr
     canvas.height = height * dpr
 
+    // Canvas 2D's `font` property does not resolve CSS custom properties --
+    // handing it `var(--font-space-grotesk), ...` literally falls back to
+    // the browser's default 10px sans-serif, which is why the sampled
+    // glyph extent used to come out a few pixels wide instead of the full
+    // word. `getComputedStyle` on an element that actually has this
+    // font-family applied *does* resolve the variable, so the canvas
+    // itself carries `fontFamily` in its own inline style (see the JSX
+    // below) purely so this effect can read the resolved value back off
+    // it before building the font string used for sampling.
+    const resolvedFamily = window.getComputedStyle(canvas).fontFamily || 'sans-serif'
+
     const SAMPLE_STEP = 4 // coarser step = fewer, cheaper particles
 
     const sampleWord = (word: string): { x: number; y: number }[] => {
@@ -70,7 +81,7 @@ export function MorphingText({
       if (!octx) return []
       octx.scale(dpr, dpr)
       octx.fillStyle = '#fff'
-      octx.font = `700 ${fontSize}px ${fontFamily}`
+      octx.font = `700 ${fontSize}px ${resolvedFamily}`
       octx.textAlign = 'center'
       octx.textBaseline = 'middle'
       octx.fillText(word, width / 2, height / 2)
@@ -181,7 +192,7 @@ export function MorphingText({
       role="img"
       aria-label={words.join(', ')}
       className={className}
-      style={{ width: '100%', height: fontSize * 1.6 }}
+      style={{ width: '100%', height: fontSize * 1.6, fontFamily }}
     />
   )
 }

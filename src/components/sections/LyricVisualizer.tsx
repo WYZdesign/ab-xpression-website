@@ -9,6 +9,20 @@ import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 const SEGMENT_SPACING = 6
 
+// Wrapper height is driven by the *longest* track's line count, fixed
+// across both tracks, rather than whichever track is currently selected.
+// It used to be `(lines.length + 1) * 55vh`, which meant switching from
+// Purple Lamborghini (6 lines) to Special Occasion (4 lines) shrank the
+// section by ~2 screens' worth of height out from under the visitor's
+// current scroll position -- a jarring page jump caught in the backend
+// audit (offsetHeight 3866 -> 2884px on toggle). Using a shared max keeps
+// the section's height, and the visitor's place on the page, stable when
+// switching tracks. Reveal progress below is a 0..1 fraction of the
+// wrapper's scroll range either way, so the shorter track still reveals
+// all of its lines by the end of the section -- just a bit more gently
+// spread across the same scroll distance -- rather than racing ahead.
+const MAX_LINES = Math.max(...Object.values(PLACEHOLDER_LYRICS).map((l) => l.length))
+
 /**
  * "Lyric Visualizer" -- a lyric topology, not a generic frequency-bar
  * audio visualizer. Each bar of a song becomes a displaced-icosahedron
@@ -152,7 +166,7 @@ export function LyricVisualizer() {
           ))}
         </div>
       ) : (
-        <div ref={wrapperRef} style={{ height: `${(lines.length + 1) * 55}vh` }} className="relative">
+        <div ref={wrapperRef} style={{ height: `${(MAX_LINES + 1) * 55}vh` }} className="relative">
           <div className="sticky top-0 h-screen w-full overflow-hidden">
             <div ref={hostRef} aria-hidden="true" className="absolute inset-0" />
             <div className="relative z-10 h-full flex items-center justify-center px-6 pointer-events-none">
