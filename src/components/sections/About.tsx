@@ -64,7 +64,28 @@ export function About() {
     <section 
       ref={sectionRef} 
       id="about"
-      className="relative min-h-screen bg-ab-black overflow-hidden"
+      // overflow-x-hidden (not overflow-hidden) deliberately: this section
+      // clips the horizontal overflow of the background blur circles below,
+      // but a plain `overflow-hidden` ancestor also breaks CSS
+      // `position: sticky` for TimelineTunnel nested inside it -- any
+      // ancestor whose overflow isn't `visible` becomes the sticky
+      // containing block, and since that ancestor itself never scrolls (the
+      // page scrolls on <body>), the "sticky" element never actually
+      // sticks -- it just scrolls past in lockstep with everything else.
+      // `overflow-x-hidden` alone isn't enough either: per the CSS overflow
+      // spec, setting overflow-x to anything but `visible` forces the
+      // *computed* overflow-y to `auto` (browsers won't mix visible/
+      // non-visible across axes), and `auto` still creates a scroll
+      // container that breaks sticky the same way `hidden` did.
+      // `overflow-x-clip` sidesteps this: CSS `clip` was specifically
+      // designed to clip content without ever establishing a scroll
+      // container, so it doesn't drag overflow-y along with it and
+      // doesn't intercept TimelineTunnel's sticky containing block.
+      // Found via a Playwright scroll-progress audit: TimelineTunnel's
+      // "sticky" child was moving in exact lockstep with its tall wrapper
+      // instead of pinning in place, so the 3D ring tunnel flew past in a
+      // fraction of a second instead of the intended scroll-driven dolly.
+      className="relative min-h-screen bg-ab-black overflow-x-clip"
       aria-labelledby="about-heading"
     >
       {/* Background atmosphere */}
@@ -75,7 +96,7 @@ export function About() {
         <div className="absolute inset-0 noise-overlay" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-30">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-30">
         {/* Section Header */}
         <ScrollReveal y={40} className="text-center mb-20">
           <span className="inline-block px-4 py-2 text-xs font-medium tracking-widest uppercase text-ab-gold bg-ab-gold/10 border border-ab-gold/20 rounded-full mb-6">
@@ -119,12 +140,19 @@ export function About() {
             })}
           </div>
         </ScrollReveal>
+      </div>
 
-        {/* Timeline Tunnel: 3D spatial memory palace replacing the old flat
-            card timeline -- same verified milestones (lib/timelineData.ts),
-            new presentation. */}
-        <TimelineTunnel />
+      {/* Timeline Tunnel: 3D spatial memory palace replacing the old flat
+          card timeline -- same verified milestones (lib/timelineData.ts),
+          new presentation. Deliberately a sibling of the max-w-7xl content
+          column above/below, not nested inside it: an immersive full-bleed
+          fly-through reads as cramped and off-center when boxed into the
+          same ~1232px content column as the text sections, so it breaks
+          out to the section's full width before the content column
+          resumes for the CTA. */}
+      <TimelineTunnel />
 
+      <div className="relative z-10 max-w-7xl mx-auto px-6 pb-30">
         {/* CTA */}
         <ScrollReveal delay={0.5} y={30} className="mt-20 text-center">
           <MagneticButton variant="gold" size="xl" href="#contact" aria-label="Book AB Xpression for features, production, or speaking">
