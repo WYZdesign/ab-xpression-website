@@ -1,21 +1,17 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { scrollToId } from '@/lib/scrollTo'
 
-// Zedysh-style numbered chapter indicator: a small fixed badge reading
-// "(02) ABOUT · 02/06" that tracks whichever main section is currently
-// in view. Purely a navigation/orientation touch -- it never drives
-// layout or content, so there's nothing for it to get wrong hydration-
-// wise beyond the usual "don't know the real answer until the client
-// measures the page" problem, which is solved the same way as every
-// other client-only value in this codebase: render a fixed, deterministic
-// first state (section 1) on both server and client, then correct it
-// in an effect once IntersectionObserver can actually watch the page.
+// Zedysh-style numbered chapter indicator + clickable right-side anchor rail.
+// Collapsed it shows the current chapter number/name; dots are always visible
+// and the full label rail slides in on hover or keyboard focus.
 const sections: { id: string; label: string }[] = [
   { id: 'hero', label: 'Intro' },
   { id: 'ab-os', label: 'AB OS' },
   { id: 'about', label: 'Journey' },
   { id: 'gallery', label: 'Gallery' },
+  { id: 'hub', label: 'The Vault' },
   { id: 'music', label: 'Music' },
   { id: 'lyric-visualizer', label: 'Lyrics' },
   { id: 'philosophy-garden', label: 'Garden' },
@@ -69,15 +65,8 @@ export function SectionIndicator() {
     elements.forEach((el) => observer.observe(el))
     setReady(true)
 
-    // Edge case the observer above can't cover: once scrolled past the last
-    // tracked section's shrunk rootMargin band (at the very bottom of the
-    // page -- or after a near-instant jump there via the End key, a footer
-    // anchor link, or a fast scroll fling), nothing is "intersecting"
-    // anymore, so no callback ever fires and the indicator is left showing
-    // whatever it last had (which, on a direct jump from page load, is
-    // still the initial default -- "Intro"). A cheap scroll listener that
-    // only checks the true top/bottom of the document corrects that without
-    // touching the interior-scroll behavior above, which already works.
+    // Edge case: at the very top/bottom of the page nothing intersects the
+    // shrunk rootMargin band, so no callback fires for those jumps.
     let ticking = false
     const handleBoundary = () => {
       if (ticking) return
@@ -99,25 +88,56 @@ export function SectionIndicator() {
     }
   }, [])
 
-  const current = sections[activeIndex]
   const total = sections.length
 
   return (
     <div
-      className={`fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end gap-2 transition-opacity duration-700 ${
+      className={`fixed right-4 lg:right-5 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end gap-2 transition-opacity duration-700 ${
         ready ? 'opacity-100' : 'opacity-0'
       }`}
-      aria-hidden="true"
     >
-      <div className="font-mono text-[11px] tracking-[0.2em] text-ab-white/40 text-right">
+      <div className="font-mono text-[11px] tracking-[0.2em] text-ab-white/40 text-right tabular-nums">
         <span className="text-ab-gold">{String(activeIndex + 1).padStart(2, '0')}</span>
         <span className="mx-0.5">/</span>
         <span>{String(total).padStart(2, '0')}</span>
       </div>
-      <div className="font-mono text-[11px] tracking-[0.15em] uppercase text-ab-white/60">
-        {current.label}
-      </div>
-      <div className="w-px h-16 bg-gradient-to-b from-ab-gold/60 via-ab-white/10 to-transparent" />
+
+      <nav
+        aria-label="Jump to section"
+        className="group/side flex flex-col items-end gap-0.5"
+      >
+        {sections.map((section, index) => {
+          const isActive = index === activeIndex
+          return (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => scrollToId(section.id)}
+              aria-label={`Jump to ${section.label}`}
+              aria-current={isActive ? 'location' : undefined}
+              className="group/item flex h-6 items-center justify-end gap-2 rounded-full pr-1 pl-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ab-gold"
+            >
+              <span
+                className={`font-mono text-[10px] uppercase tracking-[0.15em] whitespace-nowrap transition-all duration-300 ${
+                  isActive
+                    ? 'text-ab-gold opacity-100 translate-x-0'
+                    : 'text-ab-white/55 opacity-0 translate-x-1 group-hover/side:opacity-100 group-hover/side:translate-x-0 group-focus-within/side:opacity-100 group-focus-within/side:translate-x-0 group-hover/item:text-ab-gold'
+                }`}
+              >
+                {section.label}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`block shrink-0 rounded-full transition-all duration-300 ${
+                  isActive
+                    ? 'h-1.5 w-4 bg-ab-gold shadow-[0_0_10px_rgba(212,168,67,0.6)]'
+                    : 'h-1.5 w-1.5 bg-ab-white/30 group-hover/item:bg-ab-gold/80'
+                }`}
+              />
+            </button>
+          )
+        })}
+      </nav>
     </div>
   )
 }

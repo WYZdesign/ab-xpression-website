@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Space_Grotesk } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
+import { LoadingScreen } from '@/components/ui/LoadingScreen'
 import { SITE_URL, VERIFIED_LINKS } from '@/lib/site'
 
 const spaceGrotesk = Space_Grotesk({
@@ -75,8 +76,12 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://distrokid.com" />
         <link rel="dns-prefetch" href="https://beatstars.com" />
         <link rel="dns-prefetch" href="https://beacons.ai" />
+        <noscript>
+          <style>{`.loading-screen { display: none !important; } html.is-loading, html.is-loading body { overflow: auto !important; }`}</style>
+        </noscript>
       </head>
       <body className="antialiased">
+        <LoadingScreen />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

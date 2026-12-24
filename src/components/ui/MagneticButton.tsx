@@ -108,7 +108,12 @@ export function MagneticButton({
 
   const content = (
     <>
-      <span className="relative z-10">{children}</span>
+      {/* Inline-flex keeps icons beside label text (never wrapped underneath)
+          and whitespace-nowrap keeps the whole label on one line so the
+          button is always wide enough for its icon + text. */}
+      <span className="relative z-10 inline-flex items-center justify-center gap-2 whitespace-nowrap [&_svg]:shrink-0">
+        {children}
+      </span>
       <span className="absolute inset-0 bg-gradient-to-r from-ab-gold/20 to-ab-teal/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
       {/* Light sweep on hover. Scoped to .group-hover so it replays from
           scratch on every hover-enter (CSS animations restart when the

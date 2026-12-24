@@ -55,7 +55,17 @@ export function createWorldController({ scene, camera, renderer, groundSize, onP
     if (hit) moveTo(hit.point.x, hit.point.z)
   }
 
-  const onClick = (e: MouseEvent) => pointerToGround(e.clientX, e.clientY)
+  renderer.domElement.tabIndex = 0
+  renderer.domElement.setAttribute('role', 'application')
+  renderer.domElement.setAttribute(
+    'aria-label',
+    'XpressLyfe Brand World street. Click or tap to walk there, or focus this area and use arrow keys or WASD.'
+  )
+
+  const onClick = (e: MouseEvent) => {
+    renderer.domElement.focus({ preventScroll: true })
+    pointerToGround(e.clientX, e.clientY)
+  }
   const onTouch = (e: TouchEvent) => {
     const t = e.touches[0]
     if (t) pointerToGround(t.clientX, t.clientY)
@@ -64,14 +74,16 @@ export function createWorldController({ scene, camera, renderer, groundSize, onP
   renderer.domElement.addEventListener('touchstart', onTouch, { passive: true })
 
   const step = (dx: number, dz: number) => moveTo(target.x + dx, target.z + dz)
+  // Scoped to the focused canvas so arrow keys still scroll the page when
+  // the visitor isn't interacting with the World widget.
   const onKeyDown = (e: KeyboardEvent) => {
     const amount = 2
-    if (e.key === 'ArrowUp' || e.key === 'w') step(0, -amount)
-    else if (e.key === 'ArrowDown' || e.key === 's') step(0, amount)
-    else if (e.key === 'ArrowLeft' || e.key === 'a') step(-amount, 0)
-    else if (e.key === 'ArrowRight' || e.key === 'd') step(amount, 0)
+    if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); step(0, -amount) }
+    else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); step(0, amount) }
+    else if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); step(-amount, 0) }
+    else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); step(amount, 0) }
   }
-  window.addEventListener('keydown', onKeyDown)
+  renderer.domElement.addEventListener('keydown', onKeyDown)
 
   const update = () => {
     player.position.lerp(target, 0.08)
@@ -91,7 +103,7 @@ export function createWorldController({ scene, camera, renderer, groundSize, onP
   const dispose = () => {
     renderer.domElement.removeEventListener('click', onClick)
     renderer.domElement.removeEventListener('touchstart', onTouch)
-    window.removeEventListener('keydown', onKeyDown)
+    renderer.domElement.removeEventListener('keydown', onKeyDown)
     groundGeometry.dispose()
     groundMaterial.dispose()
     player.geometry.dispose()

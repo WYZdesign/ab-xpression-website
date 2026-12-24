@@ -3,29 +3,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 
-// Terminal-style boot log, played once the section first scrolls into view.
-// Pure flavor text describing this component's own real init steps --
-// nothing fabricated about the artist here, just a skeuomorphic touch
-// matching the "booted up like your own desktop" concept.
+// Terminal-style boot log for the section's own intro overlay. Pure flavor
+// text describing this component's real init steps -- nothing fabricated
+// about the artist, just a skeuomorphic touch matching the "booted up like
+// your own desktop" concept.
 const BOOT_LINES = [
   'INITIALIZING AB_OS...',
   'MOUNTING CATALOG...',
   'LOADING QUICK LAUNCH...',
   'SYNCING CLOCK [LOS ANGELES]...',
+  'AB_OS READY',
 ]
-
-// A fake-desktop-OS section, directly inspired by jpegmafia.net's whole-site
-// concept (a menu bar with a live clock, a Finder-style window, desktop
-// icons, a dock) -- reinterpreted here as one self-contained section rather
-// than the whole site, in AB's own gold/teal/purple palette, and wired only
-// to real, already-published destinations (the same hrefs already used in
-// Footer.tsx/Contact.tsx/Music.tsx) rather than any invented tour dates or
-// releases.
 
 const quickLaunch = [
   { label: 'Purple Lamborghini', kind: 'Single', href: '#music', gradient: 'from-amber-500 via-purple-600 to-teal-600' },
   { label: 'Special Occasion ft. DisgoFeva', kind: 'Single', href: '#music', gradient: 'from-purple-700 via-fuchsia-600 to-amber-500' },
-  { label: 'Beat Store', kind: '200+ Beats', href: 'https://beatstars.com/abundantbeatzz', gradient: 'from-teal-600 via-emerald-600 to-amber-500' },
+  { label: 'Beat Store', kind: 'Lease & Buy', href: '#beats', gradient: 'from-teal-600 via-emerald-600 to-amber-500' },
   { label: 'XpressLyfe Merch', kind: 'Shop', href: '#merch', gradient: 'from-purple-600 via-amber-500 to-teal-500' },
   { label: 'All Platforms', kind: 'Beacons', href: 'https://beacons.ai/abxpression', gradient: 'from-amber-600 via-teal-600 to-purple-700' },
 ]
@@ -86,13 +79,12 @@ export function ABOperatingSystem() {
   const [clock, setClock] = useState<string | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
 
-  // Boot sequence: identical, empty state on server and client (nothing
-  // plays until an IntersectionObserver confirms we're on the client and
-  // the section is actually in view), then types out BOOT_LINES once.
   const sectionRef = useRef<HTMLElement>(null)
   const [visibleLines, setVisibleLines] = useState(0)
   const [booted, setBooted] = useState(false)
-  const hasBootedRef = useRef(false)
+  const [leaving, setLeaving] = useState(false)
+  const startedRef = useRef(false)
+  const timersRef = useRef<number[]>([])
 
   useEffect(() => {
     const update = () => {
@@ -106,139 +98,210 @@ export function ABOperatingSystem() {
     return () => window.clearInterval(interval)
   }, [])
 
+  const finishBoot = () => {
+    startedRef.current = true
+    timersRef.current.forEach((id) => window.clearTimeout(id))
+    timersRef.current = []
+    setVisibleLines(BOOT_LINES.length)
+    setLeaving(true)
+    timersRef.current.push(
+      window.setTimeout(() => setBooted(true), 480)
+    )
+  }
+
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return
 
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      startedRef.current = true
+      setBooted(true)
+      setVisibleLines(BOOT_LINES.length)
+      return
+    }
+
+    const startBoot = () => {
+      if (startedRef.current) return
+      startedRef.current = true
+      setVisibleLines(1)
+      BOOT_LINES.slice(1).forEach((_, i) => {
+        timersRef.current.push(
+          window.setTimeout(() => setVisibleLines(i + 2), 260 * (i + 1))
+        )
+      })
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setLeaving(true)
+          timersRef.current.push(window.setTimeout(() => setBooted(true), 480))
+        }, 260 * BOOT_LINES.length + 340)
+      )
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (hasBootedRef.current) return
-        if (!entries.some((e) => e.isIntersecting)) return
-        hasBootedRef.current = true
-
-        setVisibleLines(1)
-        BOOT_LINES.slice(1).forEach((_, i) => {
-          window.setTimeout(() => setVisibleLines(i + 2), 220 * (i + 1))
-        })
-        window.setTimeout(() => setBooted(true), 220 * BOOT_LINES.length + 260)
+        if (entries.some((e) => e.isIntersecting)) {
+          startBoot()
+          observer.disconnect()
+        }
       },
       { threshold: 0.3 }
     )
     observer.observe(section)
-    return () => observer.disconnect()
+
+    return () => {
+      observer.disconnect()
+      timersRef.current.forEach((id) => window.clearTimeout(id))
+      timersRef.current = []
+    }
   }, [])
 
   const active = quickLaunch[activeIndex]
+  const bootProgress = Math.round((visibleLines / BOOT_LINES.length) * 100)
 
   return (
     <section ref={sectionRef} id="ab-os" className="relative bg-ab-black py-24 overflow-hidden" aria-label="AB OS interactive hub">
       <div className="relative z-10 max-w-6xl mx-auto px-6">
-        <ScrollReveal>
-          <div className="text-center mb-12">
-            {booted ? (
-              <span className="inline-block px-4 py-1.5 rounded-full border border-ab-gold/30 text-ab-gold text-xs tracking-[0.2em] uppercase mb-4">
-                Boot Sequence Complete
-              </span>
-            ) : (
-              <div
-                className="inline-flex flex-col items-start gap-0.5 px-4 py-2 rounded-lg border border-ab-gold/20 bg-black/40 text-[11px] font-mono text-ab-teal/80 mb-4 min-h-[2.75rem] min-w-[14rem]"
-                aria-hidden="true"
-              >
-                {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
-                  <span key={line}>
-                    {line}
-                    {i === visibleLines - 1 && <span className="animate-pulse">_</span>}
-                  </span>
-                ))}
+        <div
+          className={`transition-all duration-700 ${
+            booted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none select-none'
+          }`}
+          aria-hidden={!booted}
+        >
+          <ScrollReveal>
+            <div className="text-center mb-12">
+              <h2 className="abos-glitch text-4xl md:text-6xl font-bold text-ab-white" data-text="ABOS">
+                AB<span className="text-ab-gold">OS</span>
+              </h2>
+              <p className="text-ab-white/50 mt-3 max-w-xl mx-auto">
+                Everything AB Xpression, booted up like your own desktop.
+              </p>
+            </div>
+          </ScrollReveal>
+
+          {/* The "desktop" window */}
+          <div className="relative rounded-2xl overflow-hidden border border-ab-white/10 shadow-2xl shadow-ab-purple/20 bg-gradient-to-br from-[#0d0d12] to-black">
+            {/* CRT scanline overlay -- purely decorative, pointer-events-none so it never blocks clicks */}
+            <div className="abos-scanlines absolute inset-0 pointer-events-none z-20" aria-hidden="true" />
+
+            {/* Menu bar */}
+            <div className="flex items-center justify-between px-4 h-10 bg-black/60 border-b border-ab-white/10 backdrop-blur-sm">
+              <div className="flex items-center gap-5 text-[13px] text-ab-white/70">
+                <span className="font-bold text-ab-white">AB Xpression</span>
+                <a href="#music" className="hidden sm:inline hover:text-ab-gold transition-colors">Music</a>
+                <a href="#beats" className="hidden sm:inline hover:text-ab-gold transition-colors">Beats</a>
+                <a href="#merch" className="hidden sm:inline hover:text-ab-gold transition-colors">Merch</a>
+                <a href="#contact" className="hidden sm:inline hover:text-ab-gold transition-colors">Contact</a>
               </div>
-            )}
-            <h2 className="abos-glitch text-4xl md:text-6xl font-bold text-ab-white" data-text="ABOS">
-              AB<span className="text-ab-gold">OS</span>
-            </h2>
-            <p className="text-ab-white/50 mt-3 max-w-xl mx-auto">
-              Everything AB Xpression, booted up like your own desktop.
-            </p>
-          </div>
-        </ScrollReveal>
-
-        {/* The "desktop" window */}
-        <div className="relative rounded-2xl overflow-hidden border border-ab-white/10 shadow-2xl shadow-ab-purple/20 bg-gradient-to-br from-[#0d0d12] to-black">
-          {/* CRT scanline overlay -- purely decorative, pointer-events-none so it never blocks clicks */}
-          <div className="abos-scanlines absolute inset-0 pointer-events-none z-20" aria-hidden="true" />
-
-          {/* Menu bar */}
-          <div className="flex items-center justify-between px-4 h-10 bg-black/60 border-b border-ab-white/10 backdrop-blur-sm">
-            <div className="flex items-center gap-5 text-[13px] text-ab-white/70">
-              <span className="font-bold text-ab-white">AB Xpression</span>
-              <a href="#music" className="hidden sm:inline hover:text-ab-gold transition-colors">Music</a>
-              <a href="#beats" className="hidden sm:inline hover:text-ab-gold transition-colors">Beats</a>
-              <a href="#merch" className="hidden sm:inline hover:text-ab-gold transition-colors">Merch</a>
-              <a href="#contact" className="hidden sm:inline hover:text-ab-gold transition-colors">Contact</a>
-            </div>
-            <div className="flex items-center gap-3 text-[11px] font-mono text-ab-white/40 tabular-nums">
-              <span className="hidden md:inline text-ab-gold/60 tracking-wide">LOS ANGELES</span>
-              <span className="w-[7.8rem] text-right">{clock ?? ''}</span>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-[1.4fr_1fr]">
-            {/* Finder-style list */}
-            <div className="p-2 sm:p-4">
-              <div className="flex items-center gap-1.5 px-2 pb-2 mb-1 border-b border-ab-white/10">
-                <span className="w-3 h-3 rounded-full bg-[#ff5f57]" />
-                <span className="w-3 h-3 rounded-full bg-[#febc2e]" />
-                <span className="w-3 h-3 rounded-full bg-[#28c840]" />
-                <span className="ml-3 text-[11px] text-ab-white/30 tracking-wide">Quick Launch</span>
+              <div className="flex items-center gap-3 text-[11px] font-mono text-ab-white/40 tabular-nums">
+                <span className="hidden md:inline text-ab-gold/60 tracking-wide">LOS ANGELES</span>
+                <span className="w-[7.8rem] text-right">{clock ?? ''}</span>
               </div>
-              <ul role="list">
-                {quickLaunch.map((item, i) => (
-                  <li key={item.label}>
-                    <a
-                      href={item.href}
-                      target={item.href.startsWith('http') ? '_blank' : undefined}
-                      rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      onMouseEnter={() => setActiveIndex(i)}
-                      onFocus={() => setActiveIndex(i)}
-                      className={`flex items-center justify-between gap-3 px-3 py-3 rounded-lg transition-colors group ${
-                        activeIndex === i ? 'bg-ab-gold/10' : 'hover:bg-ab-white/5'
-                      }`}
-                    >
-                      <span className="flex items-center gap-3 min-w-0">
-                        <span className={`w-8 h-8 rounded-md shrink-0 bg-gradient-to-br ${item.gradient}`} aria-hidden="true" />
-                        <span className="truncate text-sm text-ab-white/80 group-hover:text-ab-white">{item.label}</span>
-                      </span>
-                      <span className="text-[11px] text-ab-white/30 shrink-0">{item.kind}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
             </div>
 
-            {/* Preview pane */}
-            <div className="hidden md:flex flex-col border-l border-ab-white/10 p-6 items-center justify-center text-center">
-              <div className={`w-36 h-36 rounded-xl bg-gradient-to-br ${active.gradient} shadow-lg mb-4`} aria-hidden="true" />
-              <p className="text-ab-white font-semibold">{active.label}</p>
-              <p className="text-ab-white/40 text-xs mt-1">{active.kind}</p>
-            </div>
-          </div>
+            <div className="grid md:grid-cols-[1.4fr_1fr]">
+              {/* Finder-style list */}
+              <div className="p-2 sm:p-4">
+                <div className="flex items-center gap-1.5 px-2 pb-2 mb-1 border-b border-ab-white/10">
+                  <span className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                  <span className="w-3 h-3 rounded-full bg-[#febc2e]" />
+                  <span className="w-3 h-3 rounded-full bg-[#28c840]" />
+                  <span className="ml-3 text-[11px] text-ab-white/30 tracking-wide">Quick Launch</span>
+                </div>
+                <ul role="list">
+                  {quickLaunch.map((item, i) => (
+                    <li key={item.label}>
+                      <a
+                        href={item.href}
+                        target={item.href.startsWith('http') ? '_blank' : undefined}
+                        rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        onMouseEnter={() => setActiveIndex(i)}
+                        onFocus={() => setActiveIndex(i)}
+                        className={`flex items-center justify-between gap-3 px-3 py-3 rounded-lg transition-colors group ${
+                          activeIndex === i ? 'bg-ab-gold/10' : 'hover:bg-ab-white/5'
+                        }`}
+                      >
+                        <span className="flex items-center gap-3 min-w-0">
+                          <span className={`w-8 h-8 rounded-md shrink-0 bg-gradient-to-br ${item.gradient}`} aria-hidden="true" />
+                          <span className="truncate text-sm text-ab-white/80 group-hover:text-ab-white">{item.label}</span>
+                        </span>
+                        <span className="text-[11px] text-ab-white/30 shrink-0">{item.kind}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-          {/* Dock */}
-          <div className="flex items-center justify-center gap-2 py-4 bg-black/40 border-t border-ab-white/10">
-            {dockApps.map((app) => (
-              <a
-                key={app.label}
-                href={app.href}
-                target={app.href.startsWith('http') ? '_blank' : undefined}
-                rel={app.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                aria-label={app.label}
-                title={app.label}
-                className="w-11 h-11 rounded-xl bg-ab-white/5 border border-ab-white/10 flex items-center justify-center text-ab-white/60 hover:text-ab-gold hover:border-ab-gold/40 hover:-translate-y-1.5 transition-all duration-200"
-              >
-                {app.icon}
-              </a>
-            ))}
+              {/* Preview pane */}
+              <div className="hidden md:flex flex-col border-l border-ab-white/10 p-6 items-center justify-center text-center">
+                <div className={`w-36 h-36 rounded-xl bg-gradient-to-br ${active.gradient} shadow-lg mb-4`} aria-hidden="true" />
+                <p className="text-ab-white font-semibold">{active.label}</p>
+                <p className="text-ab-white/40 text-xs mt-1">{active.kind}</p>
+              </div>
+            </div>
+
+            {/* Dock */}
+            <div className="flex items-center justify-center gap-2 py-4 bg-black/40 border-t border-ab-white/10">
+              {dockApps.map((app) => (
+                <a
+                  key={app.label}
+                  href={app.href}
+                  target={app.href.startsWith('http') ? '_blank' : undefined}
+                  rel={app.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  aria-label={app.label}
+                  title={app.label}
+                  className="w-11 h-11 rounded-xl bg-ab-white/5 border border-ab-white/10 flex items-center justify-center text-ab-white/60 hover:text-ab-gold hover:border-ab-gold/40 hover:-translate-y-1.5 transition-all duration-200"
+                >
+                  {app.icon}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
+
+        {/* Boot overlay: owns the whole section until AB_OS is ready, then
+            fades out to reveal the desktop above. */}
+        {!booted && (
+          <div
+            className={`absolute inset-0 z-30 flex items-center justify-center px-6 transition-all duration-500 ${
+              leaving ? 'opacity-0 scale-[0.98] pointer-events-none' : 'opacity-100 scale-100'
+            }`}
+            aria-hidden={leaving}
+          >
+            <div className="w-full max-w-2xl rounded-2xl border border-ab-gold/25 bg-[#07070b]/95 p-6 md:p-8 shadow-2xl shadow-ab-purple/20">
+              <div className="flex items-center justify-between mb-5">
+                <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-ab-gold/80">AB_OS Boot</span>
+                <button
+                  type="button"
+                  onClick={finishBoot}
+                  className="font-mono text-[10px] uppercase tracking-widest text-ab-white/40 hover:text-ab-gold transition-colors"
+                >
+                  Skip
+                </button>
+              </div>
+              <div className="min-h-[7.5rem] font-mono text-xs md:text-sm text-ab-teal/85 space-y-1" role="status" aria-live="polite">
+                {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
+                  <div key={line} className="flex items-center gap-2">
+                    <span className="text-ab-gold/50">&gt;</span>
+                    <span>{line}</span>
+                    {i === visibleLines - 1 && !leaving && <span className="animate-pulse">_</span>}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6">
+                <div className="h-1.5 w-full rounded-full bg-ab-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-ab-gold via-ab-teal to-ab-purple transition-all duration-300"
+                    style={{ width: `${bootProgress}%` }}
+                  />
+                </div>
+                <div className="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-widest text-ab-white/35">
+                  <span>Loading AB_OS</span>
+                  <span className="tabular-nums">{bootProgress}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )

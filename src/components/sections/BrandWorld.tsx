@@ -8,6 +8,7 @@ import { GraffitiWall } from '@/components/ui/GraffitiWall'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { loadWorldPosition, saveWorldPosition } from '@/lib/worldState'
+import { scrollToId } from '@/lib/scrollTo'
 
 type Block = 'studio' | 'shop' | 'alley'
 
@@ -155,7 +156,7 @@ export function BrandWorld() {
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-ab-purple/70 mb-4">XpressLyfe World</p>
         <h3 className="text-heading font-bold text-white mb-3">Walk the Block</h3>
         <p className="text-ab-white/50 max-w-lg mx-auto">
-          Click or tap anywhere on the street to walk there -- arrow keys work too. Studio, Shop, and the Alley are all a few steps apart.
+          Click or tap anywhere on the street to walk there. Click the street, then use arrow keys or WASD. Studio, Shop, and the Alley are all a few steps apart.
         </p>
       </ScrollReveal>
 
@@ -178,7 +179,7 @@ export function BrandWorld() {
                 <p className="text-ab-white/60 text-sm mb-3">Beat previews and the full catalog live in the Beats section.</p>
                 <button
                   type="button"
-                  onClick={() => document.getElementById('beats')?.scrollIntoView({ behavior: 'smooth' })}
+                  onClick={() => scrollToId('beats')}
                   className="text-xs text-ab-gold hover:text-ab-gold-light"
                 >
                   Go to Beats &rarr;

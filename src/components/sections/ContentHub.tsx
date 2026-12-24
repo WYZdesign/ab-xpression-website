@@ -1,12 +1,20 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
-import { Immersive3DWorld } from '@/components/ui/Immersive3DWorld'
+import { WhenVisible } from '@/components/ui/WhenVisible'
 
 gsap.registerPlugin(ScrollTrigger)
+
+// Three.js-backed 3D hub -- split out of the initial bundle and mounted when
+// the visitor nears it.
+const Immersive3DWorld = dynamic(
+  () => import('@/components/ui/Immersive3DWorld').then((m) => m.Immersive3DWorld),
+  { ssr: false }
+)
 
 // Only the two releases confirmed against beacons.ai/abxpression. This used
 // to also list "Abundance & Balance EP," "Xpress Lyfe Vol. 1," "The Write
@@ -111,12 +119,11 @@ export function ContentHub() {
         </ScrollReveal>
 
         <ScrollReveal y={40} className="mt-24">
-          <div className="aspect-video rounded-3xl overflow-hidden glass-gold relative">
-            <Immersive3DWorld />
-            <div className="absolute bottom-6 left-6 right-6 text-center text-ab-white/50 text-sm">
-              Click hotspots to explore • Drag to rotate • Scroll to zoom
+          <WhenVisible minHeight={520}>
+            <div className="h-[460px] md:h-[560px] rounded-3xl overflow-hidden glass-gold relative">
+              <Immersive3DWorld />
             </div>
-          </div>
+          </WhenVisible>
         </ScrollReveal>
       </div>
     </section>

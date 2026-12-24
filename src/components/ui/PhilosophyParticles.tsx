@@ -26,6 +26,8 @@ export function PhilosophyParticles({ equilibrium, growth, className }: Philosop
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
+    // Static fallback for reduced-motion visitors: no WebGL loop at all.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(55, host.clientWidth / host.clientHeight, 0.1, 100)
@@ -39,20 +41,25 @@ export function PhilosophyParticles({ equilibrium, growth, className }: Philosop
     const makeSystem = (color: number, side: number) => {
       const positions = new Float32Array(MAX_COUNT * 3)
       const seeds = new Float32Array(MAX_COUNT)
+      const baseY = new Float32Array(MAX_COUNT)
+      const baseZ = new Float32Array(MAX_COUNT)
       for (let i = 0; i < MAX_COUNT; i++) {
         const radius = Math.random() * 6 + 1
         const angle = Math.random() * Math.PI * 2
         positions[i * 3] = Math.cos(angle) * radius + side * 6
-        positions[i * 3 + 1] = (Math.random() - 0.5) * 10
+        const y = (Math.random() - 0.5) * 10
+        positions[i * 3 + 1] = y
         positions[i * 3 + 2] = Math.sin(angle) * radius
         seeds[i] = Math.random() * 1000
+        baseY[i] = y
+        baseZ[i] = Math.sin(angle) * radius
       }
       const geometry = new THREE.BufferGeometry()
       geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-      const material = new THREE.PointsMaterial({ color, size: 0.12, transparent: true, opacity: 0.75 })
+      const material = new THREE.PointsMaterial({ color, size: 0.15, transparent: true, opacity: 0.8 })
       const points = new THREE.Points(geometry, material)
       scene.add(points)
-      return { points, geometry, seeds, baseSide: side }
+      return { points, geometry, seeds, baseY, baseZ, baseSide: side }
     }
 
     const gold = makeSystem(0xd4a843, -1)
@@ -90,9 +97,15 @@ export function PhilosophyParticles({ equilibrium, growth, className }: Philosop
           const targetSide = system.baseSide * (1 - Math.abs(pull) * 0.6) + pull * 0.4 * -system.baseSide
           const wobble = Math.sin(t + seed) * 0.4
           const x = posAttr.getX(i)
-          const y = posAttr.getY(i)
           posAttr.setX(i, THREE.MathUtils.lerp(x, targetSide * 6 + wobble, 0.01))
-          posAttr.setY(i, active ? y : 1000) // park inactive particles off-screen cheaply
+          // Restore from the stored base position when a particle becomes
+          // active -- the old code lerped the already-parked y=1000 value,
+          // so newly-grown particles stayed invisible forever.
+          posAttr.setY(
+            i,
+            active ? system.baseY[i] + Math.sin(t * 1.4 + seed) * 0.25 : 1000
+          )
+          posAttr.setZ(i, system.baseZ[i])
         }
         posAttr.needsUpdate = true
         system.points.rotation.y += 0.0012

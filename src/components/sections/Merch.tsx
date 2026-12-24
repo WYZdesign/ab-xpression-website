@@ -8,7 +8,7 @@ import { MagneticButton } from '@/components/ui/MagneticButton'
 import { HoodieIcon, TeeIcon, CapIcon, BeanieIcon, PosterIcon, type IconProps } from '@/components/ui/icons'
 import { useTilt } from '@/hooks/useTilt'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
-import { clsx } from 'clsx'
+import { scrollToId } from '@/lib/scrollTo'
 
 function MerchItemIcon({ id, ...props }: IconProps & { id: string }) {
   if (id.includes('hoodie')) return <HoodieIcon {...props} />
@@ -141,6 +141,7 @@ export function Merch() {
   const sectionRef = useRef<HTMLElement>(null)
   const [activeItem, setActiveItem] = useState<typeof merchItems[0] | null>(null)
   const [currentImage, setCurrentImage] = useState(0)
+  const [selectedSize, setSelectedSize] = useState('')
   const merchModalRef = useRef<HTMLDivElement>(null)
   const closeMerchModal = useCallback(() => setActiveItem(null), [])
   useFocusTrap(merchModalRef, activeItem !== null, closeMerchModal)
@@ -213,9 +214,9 @@ export function Merch() {
             Premium streetwear meets artist merch. Heavy fabrics, custom details, limited runs.
             Wear the mindset.
           </p>
-          <MagneticButton variant="ghost" href="https://xpresslyfebrand.com" target="_blank" rel="noopener noreferrer">
-            Full Store
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <MagneticButton variant="ghost" href="#contact">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            Inquire to Order
           </MagneticButton>
         </ScrollReveal>
 
@@ -226,7 +227,7 @@ export function Merch() {
               <MerchCard
                 key={item.id}
                 item={item}
-                onOpen={() => { setActiveItem(item); setCurrentImage(0) }}
+                onOpen={() => { setActiveItem(item); setCurrentImage(0); setSelectedSize(item.sizes[0]) }}
               />
             ))}
           </div>
@@ -234,9 +235,9 @@ export function Merch() {
 
         {/* CTA */}
         <ScrollReveal delay={0.5} y={30} className="mt-20 text-center">
-          <MagneticButton variant="gold" size="xl" href="https://xpresslyfebrand.com" target="_blank" rel="noopener noreferrer">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            Shop Full Collection
+          <MagneticButton variant="gold" size="xl" href="#contact">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            Inquire About Merch
           </MagneticButton>
         </ScrollReveal>
       </div>
@@ -296,7 +297,14 @@ export function Merch() {
                 {activeItem.sizes.map((size) => (
                   <button
                     key={size}
-                    className="px-4 py-2 text-sm font-medium glass-gold border border-ab-white/10 rounded-lg hover:border-ab-gold/50 hover:text-ab-gold transition-colors"
+                    type="button"
+                    onClick={() => setSelectedSize(size)}
+                    aria-pressed={selectedSize === size}
+                    className={`px-4 py-2 text-sm font-medium glass-gold border rounded-lg transition-colors ${
+                      selectedSize === size
+                        ? 'border-ab-gold text-ab-gold bg-ab-gold/10'
+                        : 'border-ab-white/10 hover:border-ab-gold/50 hover:text-ab-gold'
+                    }`}
                     aria-label={`Select size ${size}`}
                   >
                     {size}
@@ -306,9 +314,16 @@ export function Merch() {
             </div>
 
             <div className="mt-8 flex gap-4">
-              <MagneticButton variant="gold" size="lg" href="https://xpresslyfebrand.com" target="_blank" rel="noopener noreferrer">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H8a2 2 0 00-2 2v4m0 0H8m8 0v4m0-4l-4 4m4-4l4-4"/></svg>
-                Add to Cart
+              <MagneticButton
+                variant="gold"
+                size="lg"
+                onClick={() => {
+                  closeMerchModal()
+                  window.setTimeout(() => scrollToId('contact'), 80)
+                }}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                Inquire About This Item
               </MagneticButton>
               <MagneticButton variant="outline" size="lg" href="#contact" aria-label="Inquire about custom orders">
                 Custom Inquiry

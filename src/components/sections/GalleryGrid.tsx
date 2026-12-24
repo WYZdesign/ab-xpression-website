@@ -9,12 +9,17 @@ import { useFocusTrap } from '@/hooks/useFocusTrap'
 export interface GalleryImage {
   src: string
   alt: string
-  /** 'portrait' gets a taller grid cell; 'wide' spans two columns on desktop. */
+  /** 'portrait' is 720x1080 (2:3); 'wide' is 1620x1080 (3:2). */
   shape?: 'portrait' | 'wide'
 }
 
 interface GalleryGridProps {
   images: GalleryImage[]
+}
+
+const DIMENSIONS: Record<'portrait' | 'wide', { width: number; height: number }> = {
+  portrait: { width: 720, height: 1080 },
+  wide: { width: 1620, height: 1080 },
 }
 
 export function GalleryGrid({ images }: GalleryGridProps) {
@@ -48,37 +53,39 @@ export function GalleryGrid({ images }: GalleryGridProps) {
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-4 auto-rows-[160px] md:auto-rows-[220px] gap-3 md:gap-4">
-        {images.map((img, i) => (
-          <ScrollReveal
-            key={img.src}
-            y={20}
-            delay={i * 0.04}
-            className={
-              img.shape === 'wide'
-                ? 'col-span-2 row-span-1'
-                : 'col-span-1 row-span-2'
-            }
-          >
-            <button
-              type="button"
-              onClick={() => setActiveIndex(i)}
-              className="group relative block w-full h-full overflow-hidden rounded-2xl border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ab-gold"
-              aria-label={`Open photo: ${img.alt}`}
+      {/* CSS-columns masonry collage: every frame uses the image's native
+          aspect ratio (2:3 portrait / 3:2 wide) with h-auto, so nothing is
+          ever cropped -- full image dimensions at every viewport. */}
+      <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3 md:gap-4">
+        {images.map((img, i) => {
+          const dims = DIMENSIONS[img.shape === 'wide' ? 'wide' : 'portrait']
+          return (
+            <ScrollReveal
+              key={img.src}
+              y={20}
+              delay={Math.min(i, 6) * 0.04}
+              className="mb-3 md:mb-4 break-inside-avoid"
             >
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                sizes="(min-width: 768px) 25vw, 50vw"
-                // Heads never get cropped: anchor every frame to the top
-                // of the image instead of centering the crop.
-                className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ab-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </button>
-          </ScrollReveal>
-        ))}
+              <button
+                type="button"
+                onClick={() => setActiveIndex(i)}
+                className="group relative block w-full overflow-hidden rounded-2xl border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ab-gold"
+                aria-label={`Open photo: ${img.alt}`}
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={dims.width}
+                  height={dims.height}
+                  sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  quality={85}
+                  className="block w-full h-auto transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ab-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              </button>
+            </ScrollReveal>
+          )
+        })}
       </div>
 
       {activeIndex !== null &&

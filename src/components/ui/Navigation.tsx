@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { gsap } from 'gsap'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { scrollToId } from '@/lib/scrollTo'
 import { MenuIcon, XMarkIcon, PlayBadgeIcon } from '@/components/ui/icons'
 import { clsx } from 'clsx'
 
@@ -74,10 +75,7 @@ export function Navigation() {
   }, [])
 
   const scrollToSection = (href: string) => {
-    const element = document.querySelector(href)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
+    scrollToId(href)
     setIsMenuOpen(false)
   }
 

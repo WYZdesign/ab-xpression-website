@@ -18,34 +18,20 @@ import { ScrollReveal, TextReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { CountUp } from '@/components/ui/CountUp'
 import { PlayBadgeIcon, NoteIcon, BoxIcon, PinIcon, ChevronDownIcon } from '@/components/ui/icons'
-import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null)
-  const titleLinesRef = useRef<HTMLDivElement[]>([])
 
   useEffect(() => {
     const hero = heroRef.current
     if (!hero) return
 
     const ctx = gsap.context(() => {
-      // Title lines animation
-      const titleLines = titleLinesRef.current.filter(Boolean) as HTMLDivElement[]
-      
-      gsap.fromTo(
-        titleLines,
-        { y: '100%', opacity: 0 },
-        {
-          y: '0%',
-          opacity: 1,
-          duration: 1.2,
-          ease: 'power3.out',
-          stagger: 0.15,
-          delay: 0.3,
-        }
-      )
+      // (Title lines animate via their own ScrollReveal/TextReveal wrappers;
+      // the old unused titleLinesRef tween targeted an empty array and made
+      // GSAP log a "target not found" warning on every load.)
 
       // Subtitle animation
       gsap.fromTo(
@@ -103,29 +89,9 @@ export function Hero() {
         }
       )
 
-      // Parallax on scroll
-      gsap.to('.hero-bg-layer', {
-        yPercent: 30,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: hero,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      })
-
-      // Title parallax
-      gsap.to('.hero-title-container', {
-        yPercent: 20,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: hero,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      })
+      // (Both old parallax tweens were removed: the title-container
+      // yPercent parallax slid "XPRESSED" over the subtitle/CTA copy
+      // mid-scroll, and .hero-bg-layer no longer exists in the markup.)
 
       // Fade out hero content on scroll
       gsap.to('.hero-content', {
@@ -155,22 +121,9 @@ export function Hero() {
         <ThreeBackground variant="particles" color1="#D4A843" color2="#00BFA6" color3="#6B3FA0" />
       </div>
 
-      {/* Oversized faded wordmark watermark -- stamped-mixtape-cover energy
-          (SoundClick's giant brush wordmark behind the hero, reinterpreted
-          in AB's own gold/teal palette and condensed sans instead of a
-          script font). Pure decoration: static markup, no state, no risk
-          of a server/client mismatch. */}
-      <div
-        className="absolute inset-0 z-[5] flex items-center justify-center overflow-hidden select-none pointer-events-none"
-        aria-hidden="true"
-      >
-        <span
-          className="font-bold uppercase leading-none whitespace-nowrap bg-clip-text text-transparent bg-gradient-to-b from-ab-white/[0.07] to-transparent"
-          style={{ fontSize: 'min(42vw, 520px)', letterSpacing: '-0.04em', transform: 'rotate(-4deg) translateY(-2%)' }}
-        >
-          XPRESSED
-        </span>
-      </div>
+      {/* (The oversized "XPRESSED" watermark that sat behind the hero was
+          removed -- it visually duplicated the real "XPRESSED" title line
+          and collided with the subtitle on shorter viewports.) */}
 
       {/* Gradient overlay */}
       {/* Vignette: strong at the very top (nav legibility against the busy
@@ -196,7 +149,7 @@ export function Hero() {
       <div className="absolute inset-0 z-10 noise-overlay" aria-hidden="true" />
 
       {/* Main Content */}
-      <div className="relative z-20 w-full max-w-7xl px-6 py-20">
+      <div className="relative z-20 w-full max-w-7xl px-6 pt-24 pb-40">
         <div className="hero-content text-center flex flex-col items-center">
           {/* Top badge */}
           <ScrollReveal delay={0.1} y={20} duration={0.6}>
@@ -262,7 +215,7 @@ export function Hero() {
           </div>
 
           {/* Subtitle */}
-          <ScrollReveal delay={0.9} y={30} duration={0.8} className="max-w-2xl mx-auto">
+          <ScrollReveal delay={0.9} y={30} duration={0.8} className="max-w-2xl mx-auto mt-4">
             <p className="hero-subtitle body-lg text-ab-white/70 leading-relaxed">
               Melodic Rap Artist • Producer • Engineer • 20+ Years Crafting Sound
               <br />
@@ -325,11 +278,16 @@ export function Hero() {
             </div>
           </ScrollReveal>
 
-          {/* Scroll indicator */}
-          <div className="scroll-indicator flex flex-col items-center gap-2 text-ab-white/40">
-            <span className="text-xs tracking-widest uppercase">Scroll to Explore</span>
-            <ChevronDownIcon className="w-6 h-6 animate-bounce" />
-          </div>
+        </div>
+      </div>
+
+      {/* Scroll indicator: pinned to the bottom of the hero (centered via a
+          flex wrapper so GSAP's transform on .scroll-indicator never fights
+          a translate-x utility) so it sits well below the stat cards. */}
+      <div className="scroll-indicator-wrap absolute inset-x-0 bottom-6 z-20 flex justify-center pointer-events-none">
+        <div className="scroll-indicator flex flex-col items-center gap-2 text-ab-white/40">
+          <span className="text-xs tracking-widest uppercase">Scroll to Explore</span>
+          <ChevronDownIcon className="w-6 h-6 animate-bounce" />
         </div>
       </div>
     </section>

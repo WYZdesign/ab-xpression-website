@@ -44,7 +44,9 @@ const config: Config = {
         // tested breakpoints with margin to spare; only affects viewports
         // narrow enough that 12vw would be under this anyway (~367px and
         // below), so desktop/tablet sizing is untouched.
-        'hero': ['clamp(2.75rem, 12vw, 14rem)', { lineHeight: '0.9', letterSpacing: '-0.03em' }],
+        // Capped at 10.5rem (was 14rem): at 1920px+ the old 224px cap made
+        // "AB XPRESSION" wrap onto two lines and blew the hero up to 1600px.
+        'hero': ['clamp(2.75rem, 12vw, 10.5rem)', { lineHeight: '0.9', letterSpacing: '-0.03em' }],
         'hero-sm': ['clamp(3rem, 8vw, 8rem)', { lineHeight: '0.95', letterSpacing: '-0.02em' }],
         'display': ['clamp(2.5rem, 6vw, 5rem)', { lineHeight: '1.05', letterSpacing: '-0.02em' }],
         'display-sm': ['clamp(1.75rem, 4vw, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.01em' }],

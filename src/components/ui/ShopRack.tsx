@@ -1,5 +1,7 @@
 'use client'
 
+import { scrollToId } from '@/lib/scrollTo'
+
 // Real merch items, matching Merch.tsx -- this panel is a 3D-world entry
 // point into the actual Merch section, not a separate invented catalog
 // or a parallel checkout.
@@ -17,7 +19,7 @@ const RACK_ITEMS = [
  */
 export function ShopRack() {
   const goToMerch = () => {
-    document.getElementById('merch')?.scrollIntoView({ behavior: 'smooth' })
+    scrollToId('merch')
   }
 
   return (

@@ -36,8 +36,10 @@ export function Providers({ children }: { children: ReactNode }) {
     lenis.on('scroll', ScrollTrigger.update)
     gsap.ticker.add(update)
     gsap.ticker.lagSmoothing(0)
+    window.__lenis = lenis
 
     return () => {
+      if (window.__lenis === lenis) delete window.__lenis
       lenis.destroy()
       gsap.ticker.remove(update)
     }

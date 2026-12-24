@@ -7,7 +7,6 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { YouTubeIcon, CameraIcon, PlayBadgeIcon } from '@/components/ui/icons'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
-import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -44,7 +43,7 @@ const videos = [
   {
     id: 'abundance-mindset',
     title: 'Abundance Mindset (Visualizer)',
-    desc: 'From the Abundance & Balance EP. Morning motivation.',
+    desc: 'Motivation and behind-the-scenes content on the XpressLyfe channel.',
     videoId: undefined,
     duration: '',
     platform: 'YouTube',
@@ -189,20 +188,20 @@ export function Videos() {
 
         {/* Tabs */}
         <ScrollReveal y={30} className="mb-12">
-          <div className="video-tabs flex gap-2 bg-ab-dark-gray rounded-xl p-1 max-w-md" role="tablist">
+          <div className="video-tabs mx-auto flex gap-2 bg-ab-dark-gray rounded-xl p-1 max-w-md" role="tablist">
             <button
               role="tab"
               aria-selected={activeTab === 'youtube'}
               aria-controls="youtube-panel"
               id="youtube-tab"
               onClick={() => setActiveTab('youtube')}
-              className={`video-tab flex-1 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 ${
+              className={`video-tab flex-1 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 ${
                 activeTab === 'youtube'
                   ? 'bg-gradient-to-r from-ab-gold to-ab-gold-light text-ab-black shadow-lg shadow-ab-gold/20'
                   : 'text-ab-white/60 hover:text-white'
               }`}
             >
-              <YouTubeIcon className="w-4 h-4 inline mr-2" />
+              <YouTubeIcon className="w-4 h-4 shrink-0" />
               YouTube
             </button>
             <button
@@ -211,13 +210,13 @@ export function Videos() {
               aria-controls="reels-panel"
               id="reels-tab"
               onClick={() => setActiveTab('reels')}
-              className={`video-tab flex-1 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 ${
+              className={`video-tab flex-1 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 ${
                 activeTab === 'reels'
                   ? 'bg-gradient-to-r from-ab-purple to-ab-purple-light text-white shadow-lg shadow-ab-purple/20'
                   : 'text-ab-white/60 hover:text-white'
               }`}
             >
-              <PlayBadgeIcon className="w-4 h-4 inline mr-2" />
+              <PlayBadgeIcon className="w-4 h-4 shrink-0" />
               Reels
             </button>
           </div>

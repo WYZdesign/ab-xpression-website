@@ -117,8 +117,6 @@ export function StreamingIntegration() {
     return () => ctx.revert()
   }, [])
 
-  const activePlatformData = platforms[activePlatform]
-
   return (
     <section
       ref={sectionRef}

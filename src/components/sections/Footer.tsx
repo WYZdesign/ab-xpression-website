@@ -4,8 +4,7 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MagneticButton } from '@/components/ui/MagneticButton'
-import { CameraIcon, YouTubeIcon, TikTokIcon, ThreadsIcon, NoteIcon, BeatStarsIcon } from '@/components/ui/icons'
-import { clsx } from 'clsx'
+import { CameraIcon, YouTubeIcon, TikTokIcon, ThreadsIcon, BeatStarsIcon } from '@/components/ui/icons'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -24,12 +23,14 @@ const footerLinks = {
     { label: 'Mixing & Mastering', href: '#contact' },
     { label: 'Stem Delivery', href: '#contact' },
   ],
+  // No live merch storefront URL yet (xpresslyfebrand.com is NXDOMAIN), so
+  // these route to the contact section instead of dead external links.
   merch: [
-    { label: 'XpressLyfe Store', href: 'https://xpresslyfebrand.com' },
-    { label: 'Apparel', href: 'https://xpresslyfebrand.com' },
-    { label: 'Accessories', href: 'https://xpresslyfebrand.com' },
-    { label: 'Posters & Art', href: 'https://xpresslyfebrand.com' },
-    { label: 'Limited Drops', href: 'https://xpresslyfebrand.com' },
+    { label: 'Merch Inquiries', href: '#contact' },
+    { label: 'Apparel', href: '#contact' },
+    { label: 'Accessories', href: '#contact' },
+    { label: 'Posters & Art', href: '#contact' },
+    { label: 'Limited Drops', href: '#contact' },
   ],
   connect: [
     { label: 'Instagram', href: 'https://instagram.com/abxpression' },
@@ -42,7 +43,7 @@ const footerLinks = {
 
 const pressLinks = [
   { label: 'Bio', href: '#about' },
-  { label: 'Photos', href: '#videos' },
+  { label: 'Photos', href: '#gallery' },
   { label: 'Contact Press', href: 'mailto:abxpressionworkmusic@gmail.com?subject=Press%20%26%20Media' },
 ]
 
@@ -156,7 +157,12 @@ export function Footer() {
             <ul className="space-y-3">
               {footerLinks.beats.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="text-ab-white/60 hover:text-ab-teal transition-colors text-sm flex items-center gap-2">
+                  <a
+                    href={link.href}
+                    target={link.href.startsWith('http') ? '_blank' : undefined}
+                    rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    className="text-ab-white/60 hover:text-ab-teal transition-colors text-sm flex items-center gap-2"
+                  >
                     {link.href.includes('beatstars') && <BeatStarsIcon className="w-4 h-4" />}
                     {link.label}
                   </a>
@@ -171,7 +177,7 @@ export function Footer() {
             <ul className="space-y-3">
               {footerLinks.merch.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-ab-white/60 hover:text-ab-gold transition-colors text-sm flex items-center gap-2">
+                  <a href={link.href} className="text-ab-white/60 hover:text-ab-gold transition-colors text-sm flex items-center gap-2">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H8a2 2 0 00-2 2v4m0 0H8m8 0v4m0-4l-4 4m4-4l4-4"/></svg>
                     {link.label}
                   </a>

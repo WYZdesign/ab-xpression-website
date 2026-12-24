@@ -1,8 +1,14 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect } from 'react'
 import * as THREE from 'three'
-import { gsap } from 'gsap'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
+
+function markHeroReady() {
+  if (typeof document === 'undefined') return
+  document.documentElement.dataset.heroReady = 'true'
+  window.dispatchEvent(new Event('wyz:hero-ready'))
+}
 
 interface ThreeBackgroundProps {
   className?: string
@@ -20,27 +26,42 @@ export function ThreeBackground({
   color3 = '#6B3FA0',
 }: ThreeBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [isLoaded, setIsLoaded] = useState(false)
-  const prefersReducedMotion = typeof window !== 'undefined' && 
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
-    if (prefersReducedMotion) return
+    if (prefersReducedMotion) {
+      markHeroReady()
+      return
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      markHeroReady()
+      return
+    }
 
     const container = containerRef.current
     if (!container) return
 
+    const viewWidth = () => Math.max(1, container.clientWidth || window.innerWidth)
+    const viewHeight = () => Math.max(1, container.clientHeight || window.innerHeight)
+
     // Scene setup
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000)
-    const renderer = new THREE.WebGLRenderer({ 
-      antialias: true, 
-      alpha: true,
-      powerPreference: 'high-performance',
-    })
-    
-    renderer.setSize(window.innerWidth, window.innerHeight)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    const camera = new THREE.PerspectiveCamera(75, viewWidth() / viewHeight(), 0.1, 1000)
+
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      })
+    } catch {
+      markHeroReady()
+      return
+    }
+
+    renderer.setSize(viewWidth(), viewHeight())
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
     renderer.setClearColor(0x000000, 0)
     container.appendChild(renderer.domElement)
 
@@ -60,7 +81,7 @@ export function ThreeBackground({
 
     // Variant: Particles
     if (variant === 'particles') {
-      const particleCount = window.innerWidth < 768 ? 800 : 2000
+      const particleCount = window.innerWidth < 768 ? 450 : 1100
       const geometry = new THREE.BufferGeometry()
       const positions = new Float32Array(particleCount * 3)
       const colorArray = new Float32Array(particleCount * 3)
@@ -202,7 +223,6 @@ export function ThreeBackground({
       animationId = requestAnimationFrame(animate)
       if (!isVisible) return
       const elapsed = clock.getElapsedTime()
-      const delta = clock.getDelta()
 
       // Smooth mouse follow
       mouseX += (targetX - mouseX) * 0.05
@@ -267,7 +287,7 @@ export function ThreeBackground({
       }
 
       if (geometryGroup) {
-        geometryGroup.children.forEach((mesh, i) => {
+        geometryGroup.children.forEach((mesh) => {
           const userData = mesh.userData as { rotationSpeed: { x: number; y: number; z: number }; floatOffset: number }
           mesh.rotation.x += userData.rotationSpeed.x
           mesh.rotation.y += userData.rotationSpeed.y
@@ -287,21 +307,27 @@ export function ThreeBackground({
     }
 
     animate()
-    setIsLoaded(true)
+    // Signal the loading screen that the hero's first frame has rendered.
+    markHeroReady()
 
-    // Handle resize
+    // Handle resize (observe the actual hero container, not just window)
     const handleResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight
+      const w = viewWidth()
+      const h = viewHeight()
+      camera.aspect = w / h
       camera.updateProjectionMatrix()
-      renderer.setSize(window.innerWidth, window.innerHeight)
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      renderer.setSize(w, h)
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
     }
 
     window.addEventListener('resize', handleResize)
+    const resizeObserver = new ResizeObserver(handleResize)
+    resizeObserver.observe(container)
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('resize', handleResize)
+      resizeObserver.disconnect()
       cancelAnimationFrame(animationId)
       visibilityObserver.disconnect()
 

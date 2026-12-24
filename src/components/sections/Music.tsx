@@ -8,7 +8,6 @@ import { MagneticButton } from '@/components/ui/MagneticButton'
 import { NoteIcon, CloudIcon, BoxIcon, SpotifyIcon, AppleMusicIcon, YouTubeIcon, BeatStarsIcon, PlayBadgeIcon, type IconProps } from '@/components/ui/icons'
 import { useTilt } from '@/hooks/useTilt'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
-import { clsx } from 'clsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -31,7 +30,7 @@ const albums = [
       apple: 'https://music.apple.com/us/artist/abxpression/1789775011',
       soundcloud: 'https://soundcloud.com/user-497001632',
     },
-    tracks: ['Purple Lamborghini (Main)', 'Purple Lamborghini (Instrumental)', 'Purple Lamborghini (Acapella)'],
+    tracks: ['Purple Lamborghini'],
   },
   {
     id: 'special-occasion',
@@ -45,7 +44,7 @@ const albums = [
       apple: 'https://music.apple.com/us/album/special-occasion-feat-abxpression/1789775000?i=1789775010',
       soundcloud: 'https://soundcloud.com/user-497001632',
     },
-    tracks: ['Special Occasion (ft. DisgoFeva)', 'Special Occasion (Instrumental)'],
+    tracks: ['Special Occasion ft. DisgoFeva'],
   },
 ]
 
@@ -64,7 +63,7 @@ function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: 
       onMouseLeave={onMouseLeave}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
       aria-label={`View ${album.title} - ${album.year} ${album.type}`}
     >
       {/* Cover Art */}
@@ -76,15 +75,15 @@ function AlbumCard({ album, onOpen }: { album: (typeof albums)[number]; onOpen: 
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
           <PlayBadgeIcon className="w-12 h-12 text-white" />
         </div>
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
+        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-center">
           <span className="text-xs font-medium text-ab-gold tracking-wider uppercase">{album.type}</span>
         </div>
       </div>
 
       {/* Info */}
-      <div className="relative z-10">
+      <div className="relative z-10 text-center">
         <h3 className="text-lg font-bold text-white mb-1 group-hover:text-ab-gold transition-colors">{album.title}</h3>
-        <div className="flex items-center gap-3 text-sm text-ab-white/50">
+        <div className="flex items-center justify-center gap-3 text-sm text-ab-white/50">
           <span className="font-mono text-ab-gold">{album.year}</span>
           <span className="w-1 h-1 rounded-full bg-ab-white/30" aria-hidden="true" />
           <span>{album.type}</span>
@@ -244,7 +243,7 @@ export function Music() {
         {/* Albums Grid */}
         <ScrollReveal stagger={0.1} y={30} className="mb-24">
           <div className="albums-scroll-wrapper relative">
-            <div className="albums-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 pb-8">
+            <div className="albums-scroll grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-10 pb-8 max-w-3xl mx-auto">
               {albums.map((album) => (
                 <AlbumCard key={album.id} album={album} onOpen={() => setActiveAlbum(album)} />
               ))}
@@ -366,7 +365,14 @@ export function Music() {
                   <li key={track} className="flex items-center justify-between p-3 glass-gold rounded-xl">
                     <span className="font-mono text-ab-gold mr-3">{String(i + 1).padStart(2, '0')}</span>
                     <span className="text-white flex-1 text-left">{track}</span>
-                    <MagneticButton size="sm" variant="ghost" aria-label={`Play ${track}`}>
+                    <MagneticButton
+                      size="sm"
+                      variant="ghost"
+                      href={activeAlbum.links.spotify}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Play ${track} on Spotify`}
+                    >
                       <PlayBadgeIcon className="w-4 h-4" />
                     </MagneticButton>
                   </li>
