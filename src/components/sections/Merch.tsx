@@ -176,16 +176,10 @@ export function Merch() {
         )
       })
 
-      // Floating animation for featured items
-      gsap.utils.toArray('.merch-card.featured').forEach((card: any) => {
-        gsap.to(card, {
-          y: -10,
-          duration: 3,
-          ease: 'power1.inOut',
-          repeat: -1,
-          yoyo: true,
-        })
-      })
+      // NOTE: the old perpetual float on featured cards was removed -- an
+      // infinite yoyo that never settles made the cards unstable to click
+      // targets (and fought reduced-motion expectations). Featured state is
+      // already carried by the gold border + badge.
     }, section)
 
     return () => ctx.revert()
