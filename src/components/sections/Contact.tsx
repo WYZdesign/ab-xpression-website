@@ -368,7 +368,12 @@ export function Contact() {
                     </>
                   ) : (
                     <>
-                      <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                      {/* Paper-airplane "send" icon -- the previous icon here
+                          (an up-arrow with a vertical stem, no arrowhead) was
+                          visually indistinguishable from a caution/warning
+                          triangle on the site's primary CTA button, caught
+                          in a visual audit. */}
+                      <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 12 3.269 3.125A59.769 59.769 0 0121.485 12 59.768 59.768 0 013.27 20.875L5.999 12Zm0 0h7.5"/></svg>
                       Send Message
                     </>
                   )}
@@ -425,18 +430,26 @@ export function Contact() {
                 <h4 className="text-lg font-bold text-white mb-2">Stay Updated</h4>
                 <p className="text-ab-white/60 text-sm mb-4">New music, beats, merch drops, and exclusive content. No spam.</p>
                 <form className="flex gap-2" onSubmit={handleNewsletterSubmit}>
+                  {/* min-w-0 is load-bearing here: a flex item's default
+                      min-width is `auto`, which for an <input> is its
+                      intrinsic content width (the browser's default ~20
+                      character minimum), not 0 -- so without this,
+                      flex-1 can't actually shrink the input to fit a
+                      narrow mobile card, and the submit button gets
+                      pushed past the card's edge and clipped. Found via
+                      a mobile-viewport visual audit. */}
                   <input
                     type="email"
                     required
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="your@email.com"
-                    className="flex-1 px-4 py-3 bg-ab-dark-gray border border-ab-white/10 rounded-xl text-white placeholder-ab-white/30 focus:outline-none focus:ring-2 focus:ring-ab-gold focus:border-transparent"
+                    className="flex-1 min-w-0 px-4 py-3 bg-ab-dark-gray border border-ab-white/10 rounded-xl text-white placeholder-ab-white/30 focus:outline-none focus:ring-2 focus:ring-ab-gold focus:border-transparent"
                     aria-label="Email for newsletter"
                     disabled={newsletterState === 'submitting'}
                   />
                   <MagneticButton type="submit" variant="gold" size="md" aria-label="Subscribe to newsletter" disabled={newsletterState === 'submitting'}>
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 12 3.269 3.125A59.769 59.769 0 0121.485 12 59.768 59.768 0 013.27 20.875L5.999 12Zm0 0h7.5"/></svg>
                   </MagneticButton>
                 </form>
                 {newsletterState === 'success' && (

@@ -200,7 +200,13 @@ export function Hero() {
         <div className="hero-content text-center flex flex-col items-center">
           {/* Top badge */}
           <ScrollReveal delay={0.1} y={20} duration={0.6}>
-            <div className="flex items-center justify-center gap-3 mb-8">
+            {/* flex-wrap: on very narrow viewports (~320px) the pill plus
+                "EST. 2004" together exceed the available content width and
+                the row overflowed past the container's right padding all
+                the way to the viewport edge -- found via a narrow-mobile
+                visual audit. Wrapping lets "EST. 2004" drop to its own
+                centered line instead of overflowing. */}
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 mb-8">
               <span className="px-4 py-1.5 text-xs font-medium tracking-widest uppercase bg-gradient-to-r from-ab-gold/20 to-ab-teal/20 border border-ab-gold/30 rounded-full text-ab-gold">
                 XpressLyfe Brand
               </span>

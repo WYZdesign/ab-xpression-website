@@ -73,6 +73,23 @@ export function MorphingText({
 
     const SAMPLE_STEP = 4 // coarser step = fewer, cheaper particles
 
+    // Auto-fit: `fontSize` is a fixed prop (e.g. 48px) tuned for a roomy
+    // desktop canvas, but the longest word here ("PURPLE LAMBORGHINI") at
+    // that size runs well past a narrow mobile canvas's width and gets
+    // sampled (and therefore rendered) with both ends clipped off --
+    // caught in a mobile-viewport visual audit. Each word now measures
+    // itself at the requested fontSize and scales down (never up) just
+    // enough to fit within the canvas with a small safety margin, so
+    // short words on desktop stay full-size and long words on narrow
+    // screens shrink to fit instead of overflowing.
+    const fitFontSize = (ctx2d: CanvasRenderingContext2D, word: string): number => {
+      ctx2d.font = `700 ${fontSize}px ${resolvedFamily}`
+      const measured = ctx2d.measureText(word).width
+      const available = width * 0.92
+      if (measured <= available || measured === 0) return fontSize
+      return Math.max(12, fontSize * (available / measured))
+    }
+
     const sampleWord = (word: string): { x: number; y: number }[] => {
       const off = document.createElement('canvas')
       off.width = canvas.width
@@ -81,7 +98,8 @@ export function MorphingText({
       if (!octx) return []
       octx.scale(dpr, dpr)
       octx.fillStyle = '#fff'
-      octx.font = `700 ${fontSize}px ${resolvedFamily}`
+      const fitted = fitFontSize(octx, word)
+      octx.font = `700 ${fitted}px ${resolvedFamily}`
       octx.textAlign = 'center'
       octx.textBaseline = 'middle'
       octx.fillText(word, width / 2, height / 2)
